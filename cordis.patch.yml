@@ -1,0 +1,6 @@
+# EVA terminal skin bundle patch: inserts its dsh.client row into the web roster.
+# The Client module owns every visual and the shell.bottom status rail; the Host
+# half is empty. Disable this row (or another skin's row) to switch skins.
+- insert:
+    - id: ui-skin-eva-terminal
+      name: dsh-eva-ui

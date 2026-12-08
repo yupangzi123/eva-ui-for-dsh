@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "EVA terminal",
+    "description": "Turns the web UI into a NERV-style operations terminal: armor-plate surfaces, a scanline and vignette overlay, the EVA title-card opening, and a MAGI status rail under the columns. The slanted slot at the left of the rail cycles three palettes — EOE amber, ROE violet, EVA-05 yellow — and the choice is remembered in this browser. The dark theme is a black title card, the light theme a white one. The rail also shows a live clock; the sidebar brand and the home mark use an original six-sided crest. Disable this bundle to restore the default look.",
+    "detail": "docs/DETAIL.md"
+  }
+}

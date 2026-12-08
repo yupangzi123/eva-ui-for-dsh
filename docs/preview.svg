@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Dark armor-panel terminal with a six-sided crest, title bars, a tick ruler, three status lamps and a hazard strip">
+  <rect x="1" y="1" width="638" height="298" rx="10" fill="#0b0a09" stroke="#332a18"/>
+  <rect x="14" y="14" width="612" height="272" fill="none" stroke="#f4efe4" stroke-opacity="0.08"/>
+  <path d="M14 32V14h18M608 14h18v18M626 268v18h-18M32 286H14v-18" fill="none" stroke="#ffac1e" stroke-opacity="0.7" stroke-width="2"/>
+
+  <g transform="translate(48 92)">
+    <path d="M56 0 94 22v44L56 88 18 66V22Z" fill="none" stroke="#ffac1e" stroke-width="3"/>
+    <path d="M32 30 58 36 32 42Z" fill="#f4efe4"/>
+    <path d="M80 30 54 36 80 42Z" fill="#f4efe4"/>
+    <circle cx="56" cy="64" r="3.4" fill="#ff3b24"/>
+  </g>
+
+  <rect x="178" y="86" width="92" height="7" fill="#ff3b24"/>
+  <rect x="178" y="108" width="318" height="17" fill="#f4efe4" opacity="0.92"/>
+  <rect x="178" y="136" width="252" height="17" fill="#f4efe4" opacity="0.62"/>
+  <rect x="178" y="164" width="286" height="17" fill="#f4efe4" opacity="0.34"/>
+  <rect x="178" y="196" width="140" height="4" fill="#ffac1e" opacity="0.8"/>
+
+  <g fill="#f4efe4" opacity="0.35">
+    <rect x="560" y="80" width="7" height="1"/>
+    <rect x="560" y="88" width="7" height="1"/>
+    <rect x="560" y="96" width="7" height="1"/>
+    <rect x="560" y="104" width="7" height="1"/>
+    <rect x="560" y="112" width="7" height="1"/>
+    <rect x="560" y="120" width="7" height="1"/>
+    <rect x="560" y="128" width="7" height="1"/>
+    <rect x="560" y="136" width="7" height="1"/>
+    <rect x="560" y="144" width="7" height="1"/>
+    <rect x="560" y="152" width="7" height="1"/>
+    <rect x="560" y="160" width="7" height="1"/>
+    <rect x="560" y="168" width="7" height="1"/>
+  </g>
+  <g fill="#ffac1e">
+    <rect x="580" y="84" width="4" height="4"/>
+    <rect x="580" y="100" width="4" height="4" opacity="0.75"/>
+    <rect x="580" y="116" width="4" height="4" opacity="0.5"/>
+  </g>
+  <rect x="560" y="80" width="1" height="92" fill="#f4efe4" opacity="0.18"/>
+
+  <rect x="178" y="232" width="60" height="3" fill="#ffac1e" opacity="0.5"/>
+  <rect x="250" y="232" width="60" height="3" fill="#f4efe4" opacity="0.16"/>
+
+  <g>
+    <rect x="0" y="286" width="640" height="12" fill="#12100d"/>
+    <g fill="#ffac1e" opacity="0.7">
+      <path d="M0 298 12 286h12L12 298Z"/>
+      <path d="M36 298 48 286h12L48 298Z"/>
+      <path d="M72 298 84 286h12L84 298Z"/>
+      <path d="M108 298 120 286h12L120 298Z"/>
+      <path d="M144 298 156 286h12L156 298Z"/>
+      <path d="M180 298 192 286h12L192 298Z"/>
+      <path d="M216 298 228 286h12L228 298Z"/>
+      <path d="M252 298 264 286h12L264 298Z"/>
+      <path d="M288 298 300 286h12L300 298Z"/>
+      <path d="M324 298 336 286h12L336 298Z"/>
+      <path d="M360 298 372 286h12L372 298Z"/>
+      <path d="M396 298 408 286h12L408 298Z"/>
+      <path d="M432 298 444 286h12L444 298Z"/>
+      <path d="M468 298 480 286h12L480 298Z"/>
+      <path d="M504 298 516 286h12L516 298Z"/>
+      <path d="M540 298 552 286h12L552 298Z"/>
+      <path d="M576 298 588 286h12L588 298Z"/>
+      <path d="M612 298 624 286h12L624 298Z"/>
+    </g>
+  </g>
+</svg>
