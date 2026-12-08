@@ -3,7 +3,7 @@
   "version": "2.1.0",
   "private": true,
   "type": "module",
-  "description": "EVA / NERV terminal skin for the DeepSeek Harness web GUI: title-card typography, MAGI status rail, armor-plate surfaces and a three-palette switch.",
+  "description": "EVA / NERV terminal skin for DeepSeek Harness with two unit palettes, configurable portraits, and animated desk pets.",
   "keywords": [
     "dsh",
     "deepseek-harness",

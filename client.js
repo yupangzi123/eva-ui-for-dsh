@@ -2,7 +2,8 @@ window.__ModuleLoader__.load({
   id: 'dsh-eva-ui',
   factory(require) {
     const React = require('react')
-    const { useCallback, useEffect, useRef, useState } = React
+    const { createPortal } = require('react-dom')
+    const { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } = React
     const h = React.createElement
 
     // Matched launch-cage portraits with square crops for the host marks.
@@ -27,6 +28,13 @@ window.__ModuleLoader__.load({
         pilot: { avatar: ASUKA_AVATAR_URI, tall: ASUKA_PORTRAIT_URI, alt: 'Asuka portrait' },
       },
     }
+
+    const DESK_PETS = [
+      { id: 'unit01', name: 'Unit-01', sprite: 'data:image/webp;base64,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' },
+      { id: 'unit02', name: 'Unit-02', sprite: 'data:image/webp;base64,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' },
+      { id: 'shinji', name: 'Shinji', sprite: 'data:image/webp;base64,UklGRnYKAABXRUJQVlA4TGkKAAAvHsAPEPWGgbRtFv+6t19CRGQK4iNHACBFUrDopKsbd7eZqapeCcn4xoX4yKIRv3Ee4O4Ov/IndIC7u0Pm7h7SGe7u7k4D2bbttK3AlPSeytzq3fvKOApzJLk84kISwLZto6QE0vz/Wd1736bojtsSAcVBbdu24U8spWghgAIiKKTD35lrAihr/3/IcnomOvr/fr+q6h6bXf/S0S4cY5dr8F3Yq1xFsptlrE4XDqLdqDGee4hZVZfwi23bttnJUWzbtit+Hsm2bbdtQ/G9e+/DA5jeexu6hyRAeZ7y/9+TWLJtbW3dyDb83w9yLyq3uQHXMwshJ8+XB4wtgdzrPH3YAze2bVcNpgxKohIqoSBSoUhlKFbmvXl37QkwMxQEpHDMDAbhX4YYEM4xEPJbbWfKaDuSy7EZAIqbEP7/SAHtiimawhALawQhyIhrzf0VgkxfaeHQuTGLRiFXTMWuLmtUzlk/iRBCk2lSIU4qxNkYpRtFw2/xU2p89yOF4bK7zKw0lTtQdafRbl4yRGlwvNPgdJKRpMRlKqY2PCpylGKaDD5E8yXiYD980KwYlbvMsJsakrcWSkcimIayaE4qgWCmIgSfyjFKStemJLRCKPbyHU1xlx1RZhKUc9YRzTGdlyZQ3iercdEOpRVa5pTkXly7pHZxTYEVzQEhHZ5eIlYOzTrWZ9pLlv8dYyua1YcwZ54XRpnPSQoD/8YU67ctKCeXu9yi+9F+0bXOveV7f7BLPFssISpyl0JJylLYZEnT5WrSLFHOktcUliyqqWj0ianYRAoZY4q12rKsxqNpfZV2IZOWs0XqbEhqYgz3iI6temJdq5zF5b3Z6bMhrOlsuMiS3O2KSnIz7ymJMUYEvBHW6OrfUY2y+slMMlupXaVdEURDnsxnWNuc3dOUuOlmxuXdlnsb7t2QAsYI4cx/Qq7uHVhCqZw5EMDI3B0l4S1DPOz6wCg/N/w8fWCJlQrnlYIp1mrLMuuBkqhIB7QNQmDm2z+Xym2hQqUDs/0TOS0EXcVkluEwFaQ68AHNVuwEBRCOEMz/cxdfok2lN7aCU1FCBat7pc+k5+uJfs2Zf+eEBDTp8XEi4HQABAgOItyzgU3nl0BkoPRxowh4frsYmN3u8XmoYbKu3wdEgDRl3PDCyNlpKcq5ccMrDU9kbPueivv5Zp3+T0JOQkPghpRvcp2ITmoA3TDGQAgqgg9XIDB+cEHEMGJ6SayulVrbGj25MH50QSgqDGH0+JJ38m/S45Ph82Nltmjw4rSbQkEKBHAQCRS9vq9CMMxEQiIYJPtipeUc0oVQCrvf3wADd8SCLdZ++Zw7knSRlBCWdWnX40aw3suNPpKgJLz4OAX19IvvYtA/M6Pol4+nIC1rKr8nSLi/6iT4+5DXU8E+GvT4n21+faSQAUENhoDWPdnnZtTSRyQZFtnTWNDxFHL4CO/5JtdvKILUlFGpBKdN+WPI76lgi/n7YMXn/6zgEjrZe9q0y7xvQJXcY6htG6OQQUEkEQRFEviIU1O2I4lZ3oCMEJU02P7z//x9KNhi/h77yh1J38ghYL9T1oFzpspR0r6OUSHudqNlG1XnqnePhHnG7yjYE2E7psxHDv6fccdQS+/zesobMb8nyxmbPh934MP/fvR6kux7ncrdXzXozT/+esO9uZeasm2I3fqdFSDlzlfy6x1vRH6/tvrNl5KvOnP3UcvVY+7RF4wo2IaCEdvj6Nvr4kn+uLT7EeVvHnBIkljVs+CNPq/Hvlrj5lNf3ZH4fegRf+/ze+yR5Jg77E8/ufdRlcjDYXi5B/BG8sizfk8Fe8zvkb9H333ljaGvgi327G7HILi+Faw3+iR8yKGV4Fn81ns72PsqH7l9yO1jzyZeHzrmjgUfL33DMQLW5O/unNWyDT2WPPuRf/1g95+3lEKoEI51venDjoJm4Yeh8pfr7t79HP3f27jN/r7VpVFOPHyKEIEglIABVGRYZKpkS4PMbpomnOLZKiobcta+JQeiFki0vqatj2lbsmoj1TbhNCEcYwHQH5HMS1SuysR/71VPK5UrV6q6GXnQ5qp8qpCeY0hN2a7KxazblELLbVdzM6u22sM71SYUm26jMql92ahUlR4nYDRhUFGHSF0LE0rJvVRqXKmqyMiCQk4oNF2pqcpVVay6uU2b01hNkSJ9mmVXoWkvFRdVsak06OYmV6yqE0646QRJz1GogW1RhPBisWHp3IJQFlXuv3Kq0NHMRXdOR8d/8xJs+mz5TDYRuQjo9PWiQ1+GrNR0HRvHNHKYvSjrl2nzExWaqlhVSM5mm62QLY+cRADyS88Am6e6VKrKCcWmKSbNSfb93KY74XuU8uJAP+EoAJAIQDzaaKR9wkLDVrBEUGh5aWiFZN8vCWKzYdJXC7Doy/icrS4ERKgJ4WWZF54UUmyF6tlVa6ReDYctS60nBTkV64zwLq5n6EMEClcX5EWZnoFG2yPNii6bIYDiqM1WyJbPVGjuo/UaedFPD3Y4DAG4UCqZw7b3rqnyPEuOpVCHALPUZrHtw+6hrvSb68DR9dc76qoqJJQRoY6+fkIAqqnLytXhIATOLDZ9aKrrglpHgzkNHdlqUzFJs5oQhAKCZmWalWoJTXZc1m0d9QwpzqwImdFmqe0URTkL5xGZZgXNa2mrIbhQ99sM/QVkGZuWtrq0TUrPVQCuj0/K2KTkpLTX3gFAPTs2PQs+ABVKSGpdr+VHCgSytH1r0degi8RJVFfzOpwI/WUz5ISvTlzLep07xlrvrqWmbBuq/WrkjkR5sVrunJBA0iVly8qwaDrKkMuioXnJkDUG83Ln2KT3P/h95PWREiTU1j8e/T7s7W8rzJQFx4DNoO1WXS5gni6bSZuUSdI2xhfV2prVfvzg76mWnyNV4icULzuL2f72tjoXnpGydLkSBZuBM12m27/SY9ntAOJd3tv29haFXByVQLfXDMBhUssq6OsQzKCrco3UWRUE4RiR6qLLGWSLvnpbsXW/SBhSrtt1WhK2S+IA8cWAa5DPkjDpPAVgqSnbk294ztAyKSe5OQ6CulYG27xEs4ogY/Tc7WdpXjBo+jQOoLozuKy/z6pcfzOD8yR6uFQvPQyEOF4ztKTDeFvi1FOM5EXznsSgkZX1iBD+Y3hQlyXpVCRPCTEG8NK88O7bOo0TAfiPQRDrA4tnSRnXPMUXGTyl03bNB5JLAKwYBHH/zO0mDdUKn3JqyrZjeUqXy4BpmC+g7VJMnWNA8pJyNJ9EXtKsAKBvZsMNxQ5ccuUFSJoYSHxj15JTCw1ZJsCYGYRpyFJ9Vjm1NETbOEZyeXWy0FWfpU+ZGQh2Fpws3ThAW+JQBOOXSau1ilkrKAYkzE+/Mq6VJrSqCbWEwoqExI8CMmGpm9jKrKzqckqZIGIm0nQhROMe1Y1famO0hUQrAkB+TF6mxi9141vVqq1WX0t2rQhIKIoZSUBstaU2bqkb1yrj2gRKi4CgaS476stWTtmqMbc5ud0IbVk5D4C41JRtGEiTyQ0NZctnTmzl5BYqSgS+AUVANP+eyUdIwgORBkVzw2dI+jsSAA==' },
+      { id: 'asuka', name: 'Asuka', sprite: 'data:image/webp;base64,UklGRsoRAABXRUJQVlA4TL4RAAAvJ8APECYr1/6rkuWcW11n732ooLvqnH2KT1XTZXbD3FXn7H2quoeZGWToA7BEdRlcJCfd1TfMnHwZrk5P9zf4h9y1rbJWr1FhlOPuiorLahdmZmYGF8XMnCiS14bxyowLWybFUYy94tqGo2LHjwuoLIa214aZyXHirhwbZkVq1gozkxoXBkELAADDjZVns8hiZpUUZ9u27Xu2baZKqmfzy7b93vmSrNImm92Z2c2mPfvanYaObe2JJEbN+r/v/6Vqmq6pUtUwMzMdZxgzhF4Mc8+MGSI7d+hFeANeCMmtbdu1k/GthCcisjkREQXQCRWQMdQI3sTelEElGqTy0j977gmAthSijf9E4mCRISLnhljAFbS1MMgtsMRfSNLvWMHPEizwDCsMEkVd/AAjxFzqcQgwixBApGo7BUASD7DAX0jC3/WFAKbs8nar/X39ug4M239BENziLCKPLHogajikXBI4jlJmWKVRykHKdRV3lespl1B90RK7q/UYcYgETN/ufYP3n0I8rA8MmdrufcJCh0iqbFepLJUTGY9I1MOQ1SWmfKEILiCGFMfGPwv808S1CgXFcYD7e15GDNh/oLb7AIKEeep34JAsR61DPOJJ5yI3LvPsyuvZWxDZrrqcYChQprUp1zme5Y6+LHAw2RgYVtw1rmvyOPDNEuWLqZfIUJaueJKzPHsKZekSAkQ4tnUI6nj3FhLPb9Xzb0EEopsTE1js2TkvuNKja8hGwBDawzBxolyiIlcrlwjuklskbYLIfbrNkyp4k6WyZEGEgKFqBRJ6xQIGQwQJCOYBGUnh0Ei81YldY5TxXQybri5GFEPsVAfRVIbIcch1VGCWYDa8rIv097w/z/DsnlW2tyCKhCV1kH7E3j70MtczDAdIgrLLO3I5RTcq5hiO1VSG1HQHwUzbAQehC+9tWjArHAeYQ+NKZ5ivfLM8RoBhQ6Lg2ZsrSxdEHpAgkAiI9YRwsyWI5zAMHAnHFzkHXNcIF3QFZ3t1Obp31iIbqZldE/suddqOyubJdiiXh4n03OjgmJ1VNx8bHLt5YBx8nygCK1C2q0AU87ibbbV0ZEu/vqrPpa3RxtgKSkVeYE4YV4M2mrKd4moLdcILbEt1bMWZNbHvwrjeM06e5tU9O085m3ZQejCBnhsfnBkbnHJs08GRUSZ4HJE0UEhVpoFEzFWdkmyIojBAMCQx3NkD2H3ppQUW4LIOpj5Kw9i+U+PomXH01HwajaOXQmtF1hZbsCcm0jPj6bm6LGXzwRh6ijnq5qODY9kcjKUnZSRyUcB9cJxAG6Ycz5BaOEO36ynuGW9YgBByC7G8sw+w7aN7tl864iBVeb9y9Kas42UtGNV7aEzpzEIdIrC8J4egDpucBTnbZC3hWLRgB0zqufKUTgexN9/GsW0zy29yvn8MbYJX9YZgnZkhL/V132jUwRdg3g8AKNGYyaVrNoH5t4NvmsjZ1Nkxlp672vf9870cos7jdDk2OXnzfb7D+ZyDofMZNgYbAcPKuNXLOWTnM4GFolcaQcmGnm/lbBpDzxDJ7wBDDPO8BU2FRUCSOM70mT3ZHN3tEf65PT0Opmc8osOxVDZrNp7JkPp+x93u1sMcU+eIqcpY4B7VE60yWCWfAnVwpq5DLf7dwYDI+2SJh2UETXc/+8XFyxhmbUwca5lrjBugO7hIBO53cnmVtWljB6uu0FZhI/qc46jwzT0Mqe/fbcashn3Bpg3dKjBdbaqNU4lGgXiRLyr+8S5AwFu0a+w2GGrO2UXva5vVM8u4Hu4WWkkCdGxH0RuFg0XvzyvW9+T3m46OhbJKW+w85OBL+HOeEb6aIg+QS4LgdMM9OHjsKZBqpRiIuer2AYgV/uzNVbNKhzNuF3P81/b9yrj6nH4tMEdt6+Ab5AjlcsQQVazrYkR9X79GhNfCOb///eCyDscVjJD5mDPfdnrIe5/N88EZCl6UeFohSQpY6B4CYEG+Il5yL8cy0XvErJcN/1HkLKOMURzRbnt/sbueX9nZiLnAnSjvZT720dAGKF8GzCW3aBY70PcIG0Mk5lh19IiCFxpcAPVdoYwE3YjzSIQFIvsNADw0h8m4Geoy5BA1999W2xF23kQWZ9RBpI4NGoMv+YZlvsUJ5T0T3uj1zv5hoW53qWKpZ94obNsEF9F0M+YkY6KAg8vKw0X6UauDjUMMlgW0KPLeYiciIhH3ggvFnxIOIWabbR55T2BypolOqUPFDk98oM9kZ55UF0OmoStz5EXNNfPvmOGrGnIQeAY0VaymEbEFsbhT0ziSaoS8r8gAL50A2w4yjQoL1NLt5ku2FLbtrh3P1OUpFYOXVayBnfV8SGEzKjugMpld9X5PKHMY8crXiI2M68EhmSCTK+cKHEGIr9k5M098W+SphsAs6rHqSYz0WA3AXZV8UmEpakkEvsJwdwmcBMwziSfJsUmbRBocWWLzu/Zr/O0Apf/hMlURmeGfDQukJ2pvzTl2UL5IlXOzbrfJJnx/16I/H+j3SuCbBqkGYcWFPITSDZR3M6eeRgC1AETCFxAu75nt0W1WnJz8kDoBdnz8E6vc8r790/9ZFW8zmD273/6XXdEfSOM7hBEOt8xi1rJyNhdg8gbZ2QbZWbcrOH03xyKlG0SqjtKNKh0X9UWDBSoUzZNaAkAQFv5xX2WrSjwjEo8L4UJnL6Xfe4Dgf8vX/kmvPLE/+o8pwbMp9Buf9Y0K8s7YMY8VZHNXCDATC6ur+pzTsPu+nwijnepEZLWI4e8HeRI9yLai+sKQEHLblh5t25G3AuLPgFyjQrc3SCDaefBZLxIq36dctG6X9HvNwbNd0ucW6bNm+sg/MWru/bbXDLB5r5kcukwbTyvol6YE3xK4lkTMyzRTYV90IwwFgjhvKPYJIbdpaVBL++ELUWWP1SAyrSCUNewi+LyKnGmmT5rpY4v0qc3BY5tOfqMx+LJHbw6eet8indrZqS/t/NRX/NyMQwZGBrsKvrer0z+wYioVF3dgHhW86FBY4kXejZDEtCBc6TZKVHESIAGsJrCaKF7fs/fSbwhHz2+mT20Opn1HMXhWpE+KwaMinbYYTPuzYjDVFDxqPD0VGlSYEnynsfeRFFFWvbIavMyHzie4a4hMIIIeEjEteC5GboRl6i50m3QzZNoocp/APO2m52dF+tinvmNK8NS+z+b61hXW+uU1Rfp1i3TapuDrvhKX+cYfFalnINPudSTanGR9T8ELpH7EifJeKTHn+utYBiJCicjJVb4YyLxeiLyfj3HfpFtFupki90D0PiEpppk+e/4Hr1Skj5qCqc9+tql3qtg3JTAd0QdF5G4w7/DOQO/0Mu85VkIUCgZBj3vK9cyA6xZuoWrCEU2JF/r4IsMAFhmrlZgLZ6hsh99E7oXYfRS7W0jRYLWmFzXRr/r/nzUFX9tX7x+SIwpPit4vPve5yF0inYC8tqTmI8d1zQY4Ah/+cJ/RDnMiMdzZAwAMOPVFwlAGEOzmcdwNKtsg8XTXtOj9IvYg9ETuFdF7AAPCQBGGCFAEGMIp/Sbv0JG7vENH7hRVzxEvEvcVd5XrKazA9/IF9YdF95FY3tkHAASQfEHUjBvv/dbBwfdcN0gnBPcUdzPxRyFyL8QepOgDEBo/snlod8kwklC2oGul8PYSgUYADr1VmHcK83ZxhkIh+JjjwowBjw+kW4RbUK6vMA9QSgQO/Jb7ASMq0y6shMdclbMyQ76A6MM9ngu8sivgLI2bNpAy0HcmEpNp3LBuVxu3KGJEsxWaSsx7PP3+NtsJZmRaRVUbXaKeRKkmUd0GvKCcXEYAblmCAS5B5pgb5T2TjoODlOOYZL0Y+atAgHS9ZCYXWIW14jDt8dpNaljtaNMaGRqZM4Y5hxo1M1MVMazVLLI2pZvoDpUJmlFfjAS2obKVFu6Yly8Syxsc5SUAaGNsVeeAg9UpMk1Q2UYMqfTz4pxZLaObhcx/a2QpoOmq1KwEG2Zsa/m6sJkzzIKeLMXUWrRqBdVTqV7BLDkoeJeNVKZF2LZ5nNDfqXqeNjhvvR8wz2CRAyDysNH8f8Yy31S2iSyml2SaId7QUZcxAXnS2g+2rXdcrXe6J3PbKtOoK1VkzGxlncNd653qUYVMrHoVTSZmdJkYFq4bpZuIeepdrm9mMGJwlNItIEWsiPW7lXpKWEAAiwwngfdymO1TU/UiVLaCjU0OUaYFal7QLmCSaSbeK6M1epw1A2fNoEUWs6pMv2sfbFizr2GdUsPsJ5xE7ZqwWjB21lClYCTzIOardALSCeLEFHxTPk7VPjlCBIJ5fxvsMORgQZonMbISYFHl8pRpE5lWYNg8w4pD7QtqIQNCyZImjsjRaN6TzuxFR640ATgqPxzNf7JhnhMNSiSTGrAtXrNOBkG6hQ6XqifmBN/KtFDNC+QWlFsIqreUiKgBLHEAcdJ63xhT+08R5Pm0TCvVNIxcNNHknaL2OZPNGkkMYjXrCKsU0Qz55phhpGrMoIZeUeVIlfpCQiVSvSo5YAupoFQcrASk6gUvBIf7olRrjvw4cZ0jSVYAQBD9Z9Wy/B7icfbphgN9WAaOVSImrGaqbKEFOykGVlhVO/5BOyqGWqF6Vb80qaElNF2r2rqOAAsBNgllQ9RaQETT+9oconQbnQJHNeXD+1wv8G5yAACEkFsrtdlOCLnFmwORvkIhEFk/RGHSz1OqkU4hXNxyutO90eiYEwwXNfSqKjeo2VELH6wN/erMnYlgl0Y6oVoFczDTW+tknqdUE/xXaHcrX//gccFB4XUJCCG3ApCZgBNFZARL2FXHNdazUN2uhPOdk8pyFN5ZoEYS5CYiZl0/GPWkNFV5BGIAsYieTR5j2nMQMNI0xzcfeiufV6BUqYIXBAbahxZKmRsgSQYwj/Ov/kNXy1KzhjkyOmq6llRIqT9WKrMaRtmnUq0UT88LRPsvMABDS40WF2BJ2dvmIU5k2gWGCMiKwBCglUREEJQAKCPtZb83dumpRK3uu+5jHlMRKQX1HDWqyoP6HvN62jlBgCY+Iz3R1UI4mYoEqJg0iBByC8xJhFVuBVhgoNUIIgBSdThCrKf2CzBQsW2LVTcM6ZnC6YJ7ihp6opb3PZXuqVQPO2JmalggBOHSIiOEkFtiwB0e3HkOCOKcCPjSOgBAPKLriZ5MZNEa1evGqzf8VVcravmIX84ZyapUTzKD99UOPGIYFZGjsJqcTog1QJsKglsc9MaSqCTF+vTk7nlUq2voqTSd/MPQS1StRKpWUS359uaY9cJqshkRLG3yZpEFmqqJPCAO1qDO0se6fJfOuY1pVv5hqCWqpka00lJH+1YPmohiUFiE0yXhmRbEMW0CWNCz4C8TgR9yWFSrnnLWKDV5zo1oJhErOiTJLmK751Etdc2gYfUe1xMgAOahmlGoiRUy0ObeCv/GL89YI2jwXBJ7UiyS8IRbJrYvlhpl/7YWbQhJiaSEQHsSiZ/CexIVxoqV/VKthiEB4hE9M2vV004gMkb1GuKZdgEZBnq6YhiFzcRwbwALGiOVWCvW6Frh6wgy7YNZomrdSxpqElu7eB/eLIx1knNX6MmyhlHCjKRdCKOlyVrUL5l6TddKkbVLdwGEUc5LI125C2325vbw/zvm5ye+To2aridVtx/egDcLI5x/m2atdtcOqs0Vc5b2CGybMKx5//43YhgA8A8eHFAjMfVKxJynqyXCm/bQtvUZWtWLU70k8TEA4KsdvqKpElVrrz+pBCzt8OZI9TJKSmY2CVVUFG4QAICQWDHFJaZX1MxUFLafdoDB464NHHuJKotqvtrkh5OWSHw8pGaldvix4VPuKZX9tMewSXcGT7hBo0v6/bTjzSX4Cv1nWpX0oF1DJ91RKwbRuMGzNhNCbuvnJoZOvDVk3HWj6Xkj59zR2HFKBo+/NXTxpahZOceQiTfIFaFtpoaHokYtqs2LGvMdNuXendTKoZIhE2+dfsiEG1G1ZqYrscw8jRlOW/nYsUETrpx+8IRrR8sM2qUxYyWVQ/dVDz9ylw03HDj+isaMtJWPHUcLj3LTG/5BCLkFtNirhUc0ZuhlKjMKtB4=' },
+    ]
 
     function EvaPortrait(props) {
       const w = props.width || props.size || 112
@@ -972,7 +980,7 @@ html body[data-dsh-eva] .eva-bar__active { color: var(--eva-accent); font-weight
 html body[data-dsh-eva] .eva-bar__clock { color: var(--eva-ink); font-weight: 700; letter-spacing: 0.12em; }
 html body[data-dsh-eva] .eva-bar__zone { color: var(--eva-ink3); letter-spacing: 0.1em; }
 
-html body[data-dsh-eva] .eva-portrait-picker {
+html body[data-dsh-eva] :is(.eva-rail-picker, .eva-session-panel) {
   position: fixed;
   inset: auto auto calc(var(--eva-rail-h) + 8px) 8px;
   box-sizing: border-box;
@@ -988,7 +996,70 @@ html body[data-dsh-eva] .eva-portrait-picker {
   letter-spacing: normal;
   text-transform: none;
 }
-html body[data-dsh-eva] .eva-portrait-picker__title { margin: 0 0 10px; font: inherit; font-weight: 800; }
+html body[data-dsh-eva] .eva-rail-picker__title { margin: 0 0 10px; font: inherit; font-weight: 800; }
+html body[data-dsh-eva] .eva-session-panel {
+  --eva-panel-width: min(340px, calc(100vw - 16px));
+  inset: 52px 8px auto auto;
+  width: var(--eva-panel-width);
+  max-height: min(460px, calc(100dvh - 72px));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+@supports (top: anchor(bottom)) {
+  html body[data-dsh-eva] .eva-session-panel {
+    top: calc(anchor(bottom, 46px) + 6px);
+    right: clamp(8px, anchor(right, 8px), calc(100vw - var(--eva-panel-width) - 8px));
+  }
+}
+html body[data-dsh-eva] .eva-session-panel__title { margin: 0 0 10px; font: inherit; font-weight: 800; }
+html body[data-dsh-eva] .eva-session-panel__note { margin: 8px 0 0; color: var(--eva-ink2); font-size: 12px; }
+html body[data-dsh-eva] .eva-session-panel__numbers { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; margin: 0; }
+html body[data-dsh-eva] .eva-session-panel__numbers dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+html body[data-dsh-eva] .eva-session-panel__parts { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--eva-line-strong); }
+html body[data-dsh-eva] .eva-session-panel__meter {
+  display: block;
+  width: 100%;
+  height: 9px;
+  margin: 0 0 10px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--eva-panel2);
+  accent-color: var(--eva-accent-fill);
+  overflow: hidden;
+}
+html body[data-dsh-eva] .eva-session-panel__meter::-webkit-progress-bar { background: var(--eva-panel2); }
+html body[data-dsh-eva] .eva-session-panel__meter::-webkit-progress-value { background: var(--eva-accent-fill); }
+html body[data-dsh-eva] .eva-session-panel__search {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--eva-line-strong);
+  border-radius: 2px;
+  background: var(--eva-paper);
+  color: var(--eva-ink);
+  font: inherit;
+}
+html body[data-dsh-eva] .eva-session-panel__list { margin: 8px 0 0; padding: 0; list-style: none; }
+html body[data-dsh-eva] .eva-session-panel__row {
+  display: block;
+  width: 100%;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--eva-ink);
+  text-align: start;
+  font: inherit;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+html body[data-dsh-eva] .eva-session-panel__row:hover { background: var(--eva-panel2); }
+html body[data-dsh-eva] :is(.eva-sync, .eva-session-panel__search, .eva-session-panel__row):focus-visible {
+  outline: 2px solid var(--eva-accent-fill);
+  outline-offset: -2px;
+}
 html body[data-dsh-eva] .eva-portrait-picker__unit { margin: 0; min-width: 0; padding: 4px 0 0; border: 0; }
 html body[data-dsh-eva] .eva-portrait-picker__unit + .eva-portrait-picker__unit { margin-top: 10px; }
 html body[data-dsh-eva] .eva-portrait-picker__unit legend { padding: 0; color: var(--eva-ink2); font-size: 12px; }
@@ -1005,6 +1076,89 @@ html body[data-dsh-eva] .eva-portrait-picker__option {
 }
 html body[data-dsh-eva] .eva-portrait-picker__option:has(:checked) { background: var(--eva-panel2); }
 html body[data-dsh-eva] .eva-portrait-picker__option input { margin: 0; accent-color: var(--eva-accent-fill); }
+html body[data-dsh-eva] .eva-pet-picker__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+html body[data-dsh-eva] .eva-pet-picker__row select {
+  min-height: 31px;
+  max-width: 100%;
+  padding: 2px 6px;
+  border: 1px solid var(--eva-line-strong);
+  border-radius: 2px;
+  background: var(--eva-panel2);
+  color: var(--eva-ink);
+  font: inherit;
+}
+html body[data-dsh-eva] .eva-pet-picker__row select:focus-visible,
+html body[data-dsh-eva] .eva-desk-pets__pet:focus-visible {
+  outline: 2px solid var(--eva-accent-fill);
+  outline-offset: 2px;
+}
+html body[data-dsh-eva] .eva-desk-pets {
+  position: fixed;
+  z-index: 29;
+  transform: translateY(-100%);
+  display: flex;
+  align-items: end;
+  gap: 3px;
+  pointer-events: none;
+}
+html body[data-dsh-eva] .eva-desk-pets__pet {
+  position: relative;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  width: clamp(34px, 9vw, 56px);
+  height: clamp(34px, 9vw, 56px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+html body[data-dsh-eva] button.eva-desk-pets__pet {
+  cursor: pointer;
+  pointer-events: auto;
+}
+html body[data-dsh-eva] .eva-desk-pets__pet img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  image-rendering: pixelated;
+  transform-origin: center bottom;
+}
+html body[data-dsh-eva] .eva-desk-pets__signal {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  min-width: 13px;
+  padding: 1px 2px;
+  border: 1px solid var(--eva-line-strong);
+  border-radius: 2px;
+  background: var(--eva-panel);
+  color: var(--eva-ink);
+  font: 800 9px/1.1 var(--eva-font-mono);
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html body[data-dsh-eva] .eva-desk-pets__pet[data-motion="on"] img {
+    animation: eva-pet-idle 2.6s steps(1, end) infinite;
+  }
+  html body[data-dsh-eva] .eva-desk-pets[data-pet-state="working"] .eva-desk-pets__pet[data-motion="on"] img {
+    animation: eva-pet-work 0.72s steps(1, end) infinite;
+  }
+  html body[data-dsh-eva] .eva-desk-pets:is([data-pet-state="waiting"], [data-pet-state="settled"]) .eva-desk-pets__pet[data-motion="on"] img {
+    animation: eva-pet-hop 0.52s steps(4, end);
+  }
+  html body[data-dsh-eva] .eva-desk-pets[data-pet-state="sleeping"] .eva-desk-pets__pet[data-motion="on"] img {
+    animation-duration: 4.4s;
+  }
+}
+@keyframes eva-pet-idle { 50% { transform: scaleY(0.96); } }
+@keyframes eva-pet-work { 25%, 75% { transform: translateY(-2px) rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes eva-pet-hop { 50% { transform: translateY(-7px); } }
 
 /* ============ 07 · Framed unit portraits ============ */
 html body[data-dsh-eva] .eva-art-img {
@@ -1091,6 +1245,7 @@ html body[data-dsh-eva] .eva-sync {
   font-variant-numeric: tabular-nums;
   user-select: none;
   white-space: nowrap;
+  cursor: pointer;
 }
 html body[data-dsh-eva] .eva-sync__label { color: var(--eva-ink3); font-size: 8.5px; letter-spacing: 0.2em; }
 html body[data-dsh-eva] .eva-sync__segs { display: inline-flex; align-items: center; gap: 2px; }
@@ -1220,6 +1375,7 @@ html body[data-dsh-eva] .eva-running__clock {
   html body[data-dsh-eva] .eva-launch__btn { width: 100%; min-height: 44px; }
 }
 @media (max-width: 360px) {
+  html body[data-dsh-eva] .eva-bar { gap: 4px; }
   html body[data-dsh-eva] .eva-bar__meter { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1285,11 +1441,20 @@ html body[data-dsh-eva] .eva-running__clock {
     const INTRO_KEY = 'dsh-eva-ui/intro-v6'
     const PORTRAIT_KEY_PREFIX = 'dsh-eva-ui/portrait/'
     const PORTRAIT_PICKER_ID = 'dsh-eva-portrait-picker'
+    const PET_KEY_PREFIX = 'dsh-eva-ui/pet/'
+    const PET_PICKER_ID = 'dsh-eva-pet-picker'
     const VARIANT_EVENT = 'dsh-eva-ui:variant'
     const CRT_EVENT = 'dsh-eva-ui:crt'
     const ALERT_EVENT = 'dsh-eva-ui:alert'
     const CARD_EVENT = 'dsh-eva-ui:card'
     const PORTRAIT_EVENT = 'dsh-eva-ui:portrait'
+    const PET_EVENT = 'dsh-eva-ui:pet'
+    const PET_MODES = { off: 'Off', still: 'Still', animated: 'Animated' }
+    let petModes = Object.fromEntries(DESK_PETS.map(({ id }) => {
+      let mode
+      try { mode = window.localStorage.getItem(PET_KEY_PREFIX + id) } catch (e) {}
+      return [id, Object.hasOwn(PET_MODES, mode) ? mode : id === 'unit01' ? 'animated' : 'off']
+    }))
     let portraitModes = Object.fromEntries(VARIANTS.map(({ id }) => {
       let mode = 'mecha'
       try {
@@ -1392,6 +1557,23 @@ html body[data-dsh-eva] .eva-running__clock {
         return () => window.removeEventListener(PORTRAIT_EVENT, sync)
       }, [])
       return modes
+    }
+
+    function usePetModes() {
+      const [modes, setModes] = useState(() => petModes)
+      useEffect(() => {
+        const sync = () => setModes(petModes)
+        window.addEventListener(PET_EVENT, sync)
+        sync()
+        return () => window.removeEventListener(PET_EVENT, sync)
+      }, [])
+      return modes
+    }
+
+    function setPetMode(id, mode) {
+      petModes = { ...petModes, [id]: mode }
+      try { window.localStorage.setItem(PET_KEY_PREFIX + id, mode) } catch (e) {}
+      window.dispatchEvent(new CustomEvent(PET_EVENT))
     }
 
     function useAlert() {
@@ -1608,7 +1790,7 @@ html body[data-dsh-eva] .eva-running__clock {
       return h('div', {
         className: exiting ? 'eva-launch is-exiting' : 'eva-launch',
         role: 'dialog',
-        'aria-label': 'EVA-01 Central Dogma launch sequence',
+        'aria-label': info.label + ' Central Dogma launch sequence',
         onClick: finish,
       },
       h('canvas', { className: 'eva-launch__canvas', ref: canvasRef, 'aria-hidden': true }),
@@ -1796,26 +1978,31 @@ html body[data-dsh-eva] .eva-running__clock {
     /* ------------------------------------------------------------------ *
      * Bottom MAGI operations rail.
      * ------------------------------------------------------------------ */
-    function PortraitPicker() {
-      const modes = usePortraitModes()
+    function RailPicker({ id, button, title, children }) {
       const connectButton = useCallback((button) => {
-        button?.setAttribute('popovertarget', PORTRAIT_PICKER_ID)
-      }, [])
+        button?.setAttribute('popovertarget', id)
+      }, [id])
       return h(React.Fragment, null,
         h('button', {
           ref: connectButton,
           type: 'button',
           className: 'eva-bar__btn',
-          title: 'Choose unit portraits',
-          'aria-label': 'Portrait settings',
-        }, 'ART'),
+          title,
+          'aria-label': title,
+        }, button),
         h('section', {
-          id: PORTRAIT_PICKER_ID,
-          className: 'eva-portrait-picker',
+          id,
+          className: 'eva-rail-picker',
           popover: 'auto',
-          'aria-labelledby': PORTRAIT_PICKER_ID + '-title',
+          'aria-labelledby': id + '-title',
         },
-        h('h2', { className: 'eva-portrait-picker__title', id: PORTRAIT_PICKER_ID + '-title' }, 'Portraits'),
+        h('h2', { className: 'eva-rail-picker__title', id: id + '-title' }, title),
+        children))
+    }
+
+    function PortraitPicker() {
+      const modes = usePortraitModes()
+      return h(RailPicker, { id: PORTRAIT_PICKER_ID, button: 'ART', title: 'Portrait settings' },
         VARIANTS.map(({ id, label, pilot }) =>
           h('fieldset', { key: id, className: 'eva-portrait-picker__unit' },
             h('legend', null, label + ' · ' + pilot),
@@ -1829,7 +2016,17 @@ html body[data-dsh-eva] .eva-running__clock {
                     checked: modes[id] === mode,
                     onChange: () => setPortraitMode(id, mode),
                   }),
-                  mode === 'mecha' ? 'Mecha' : 'Pilot')))))))
+                  mode === 'mecha' ? 'Mecha' : 'Pilot'))))))
+    }
+
+    function PetPicker() {
+      const modes = usePetModes()
+      return h(RailPicker, { id: PET_PICKER_ID, button: 'PET', title: 'Desk pets' },
+        DESK_PETS.map(({ id, name }) =>
+          h('label', { key: id, className: 'eva-pet-picker__row' },
+            h('span', null, name),
+            h('select', { value: modes[id], onChange: (event) => setPetMode(id, event.target.value) },
+              Object.entries(PET_MODES).map(([mode, label]) => h('option', { key: mode, value: mode }, label))))))
     }
 
     function EvaBar() {
@@ -1858,6 +2055,7 @@ html body[data-dsh-eva] .eva-running__clock {
         h('span', null, info.label),
         h('span', { className: 'eva-bar__slot-next', 'aria-hidden': true }, '\u25B8')),
         h(PortraitPicker),
+        h(PetPicker),
         h('span', { className: 'eva-bar__sep', 'aria-hidden': true }),
         h('span', { className: 'eva-bar__org' }, 'NERV'),
         h('span', { className: 'eva-bar__sep', 'aria-hidden': true }),
@@ -1896,8 +2094,8 @@ html body[data-dsh-eva] .eva-running__clock {
           type: 'button',
           className: 'eva-bar__btn eva-bar__btn--card',
           onClick: triggerTitleCard,
-          title: 'Replay EVA-01 Central Dogma Launch Sequence',
-          'aria-label': 'Replay EVA-01 Launch Sequence',
+          title: 'Replay ' + info.label + ' Central Dogma Launch Sequence',
+          'aria-label': 'Replay ' + info.label + ' Launch Sequence',
         }, 'LAUNCH'),
         h('button', {
           type: 'button',
@@ -1924,39 +2122,367 @@ html body[data-dsh-eva] .eva-running__clock {
      * Session Header Sync Plate (real contextPressure -> SYNC = 100% - used%)
      * and Live Running-Turn Internal Power Dock (内部電源).
      * ------------------------------------------------------------------ */
+    function SessionPopover({ label, triggerLabel = label, buttonClass, trigger, onOpen, panelRef, children }) {
+      const id = 'eva-session-panel-' + useId().replace(/[^a-z0-9_-]/gi, '')
+      const anchor = '--' + id
+      const ref = useCallback((button) => button?.setAttribute('popovertarget', id), [id])
+      return h(React.Fragment, null,
+        h('button', {
+          ref,
+          type: 'button',
+          className: buttonClass,
+          title: triggerLabel,
+          'aria-label': triggerLabel,
+          style: { anchorName: anchor },
+          onClick: onOpen,
+        }, trigger),
+        h('section', {
+          ref: panelRef,
+          id,
+          className: 'eva-session-panel',
+          popover: 'auto',
+          'aria-labelledby': id + '-title',
+          style: { positionAnchor: anchor },
+        },
+        h('h2', { className: 'eva-session-panel__title', id: id + '-title' }, label),
+        children))
+    }
+
+    const CONTEXT_CATEGORIES = [
+      ['systemTokens', '系统提示'],
+      ['toolsTokens', '工具定义'],
+      ['messageTokens', '消息内容'],
+    ]
+
+    function tokenRows(rows, estimated = false) {
+      return h('dl', { className: 'eva-session-panel__numbers' },
+        rows.map(([label, count]) => h(React.Fragment, { key: label },
+          h('dt', null, label),
+          h('dd', null, (estimated ? '≈ ' : '') + count.toLocaleString() + ' tokens'))))
+    }
+
     function EvaSyncPlate(props) {
       const useProjection = props && props.useProjection
-      const pressure = typeof useProjection === 'function' ? useProjection('contextPressure') : undefined
-      const used = pressure && typeof pressure.used === 'number' ? pressure.used : undefined
-      const total = pressure && typeof pressure.windowTokens === 'number' && pressure.windowTokens > 0
-        ? pressure.windowTokens : undefined
-      const ratio = used !== undefined && total !== undefined ? Math.max(0, Math.min(1, used / total)) : undefined
+      const pressure = useProjection?.('contextPressure')
+      const breakdown = useProjection?.('contextBreakdown')
+      const used = pressure?.projectedTokens ?? pressure?.pressureTokens ?? pressure?.used
+      const total = pressure?.contextWindow ?? pressure?.windowTokens
+      const valid = Number.isFinite(used) && used >= 0 && Number.isFinite(total) && total > 0
+      const ratio = valid ? Math.min(1, used / total) : undefined
       const sync = ratio !== undefined ? Math.max(0, Math.min(100, (1 - ratio) * 100)) : undefined
       const level = sync === undefined ? 'standby' : sync < 10 ? 'critical' : sync < 30 ? 'warn' : 'ok'
       const lit = sync === undefined ? 0 : Math.max(0, Math.min(10, Math.ceil((sync / 100) * 10 - 0.001)))
-      const tip = sync !== undefined
-        ? 'SYNC ' + sync.toFixed(1) + '% (' + used.toLocaleString() + ' / ' + total.toLocaleString() + ' tokens)'
-        : 'MAGI SYNC · STANDBY'
-
-      return h('div', {
-        className: 'eva-sync eva-sync--' + level,
-        title: tip,
-        'aria-label': tip,
+      const parts = CONTEXT_CATEGORIES
+        .map(([key, label]) => [label, breakdown?.[key]])
+        .filter(([, count]) => Number.isFinite(count) && count >= 0)
+      const triggerLabel = sync === undefined ? 'SYNC · 上下文用量' : 'SYNC ' + sync.toFixed(1) + '% · 上下文用量'
+      return h(SessionPopover, {
+        label: '上下文用量',
+        triggerLabel,
+        buttonClass: 'eva-sync eva-sync--' + level,
+        trigger: h(React.Fragment, null,
+          h('span', { className: 'eva-sync__label' }, 'SYNC'),
+          h('span', { className: 'eva-sync__segs', 'aria-hidden': true },
+            Array.from({ length: 10 }, (_, i) =>
+              h('span', { key: i, className: i < lit ? 'eva-sync__seg is-on' : 'eva-sync__seg' }))),
+          h('span', { className: 'eva-sync__val' },
+            sync === undefined ? '--.-' : sync.toFixed(1),
+            h('small', null, '%')),
+          level === 'warn' ? h('span', { className: 'eva-sync__badge' }, '精神汚染') : null,
+          level === 'critical' ? h('span', { className: 'eva-sync__badge' }, 'シンクロ率低下') : null),
       },
-      h('span', { className: 'eva-sync__label' }, 'SYNC'),
-      h('span', { className: 'eva-sync__segs', 'aria-hidden': true },
-        Array.from({ length: 10 }, (_, i) =>
-          h('span', { key: i, className: i < lit ? 'eva-sync__seg is-on' : 'eva-sync__seg' }))),
-      h('span', { className: 'eva-sync__val' },
-        sync === undefined ? '--.-' : sync.toFixed(1),
-        h('small', null, '%')),
-      level === 'warn' ? h('span', { className: 'eva-sync__badge' }, '精神汚染') : null,
-      level === 'critical' ? h('span', { className: 'eva-sync__badge' }, 'シンクロ率低下') : null)
+      valid
+        ? h(React.Fragment, null,
+          h('progress', { className: 'eva-session-panel__meter', max: total, value: Math.min(used, total), 'aria-label': '已用上下文' }),
+          tokenRows([['已用', used], ['剩余', Math.max(0, total - used)], ['窗口上限', total]]),
+          pressure?.projectedTokens != null && h('p', { className: 'eva-session-panel__note' }, '已用与剩余按下一次请求估算。'))
+        : h('p', { className: 'eva-session-panel__note' }, '等待宿主提供已用量和上下文窗口。'),
+      parts.length > 0 && h('div', { className: 'eva-session-panel__parts' },
+        tokenRows(parts, true),
+        h('p', { className: 'eva-session-panel__note' }, '分类为宿主估算。工具调用、结果与附件计入消息内容；分类之和可能与已用量不同。')))
+    }
+
+    const USER_TURN_SELECTOR = '[data-chat-flow-kind="user"][data-chat-turn]'
+    // The host virtualizes a 10px pitch, with one pixel of padding at each end.
+    const TURN_MARK_PITCH = 10
+    const TURN_RAIL_PADDING = 2
+
+    function activeConversation(sessionId) {
+      const root = document.querySelector('[data-phase="active"] [data-conversation-session]')
+      if (root?.getAttribute('data-conversation-session') === sessionId) return root
+      return Array.from(document.querySelectorAll('[data-conversation-session]'))
+        .find(node => node.getAttribute('data-conversation-session') === sessionId && node.getClientRects().length)
+    }
+
+    function conversationTurns(outline, rendered) {
+      const turns = new Map()
+      for (const entry of Array.isArray(outline) ? outline : []) {
+        if (Number.isSafeInteger(entry?.turn) && entry.turn >= 0 && Number.isSafeInteger(entry.seq) && entry.seq >= 0) {
+          turns.set(entry.turn, typeof entry.prompt === 'string' ? entry.prompt : '')
+        }
+      }
+      for (const [turn, prompt] of rendered) {
+        if (prompt || !turns.has(turn)) turns.set(turn, prompt)
+      }
+      return [...turns.entries()].sort(([a], [b]) => a - b)
+    }
+
+    function renderedPrompts(root) {
+      return Array.from(root?.querySelectorAll(USER_TURN_SELECTOR) ?? []).flatMap(node => {
+        const key = node.getAttribute('data-chat-turn')
+        if (!/^\d+$/.test(key ?? '')) return []
+        const text = node.querySelector('[data-message-bubble]')?.textContent
+        return [[Number(key), text?.replace(/\s+/g, ' ').trim().slice(0, 160) ?? '']]
+      })
+    }
+
+    function EvaOperationLog({ useProjection, sessionId }) {
+      const outline = useProjection?.('turnOutline')
+      const panel = useRef(null)
+      const frame = useRef(null)
+      const [open, setOpen] = useState(false)
+      const [rendered, setRendered] = useState([])
+      const [query, setQuery] = useState('')
+      const [failure, setFailure] = useState(false)
+      const [jumping, setJumping] = useState(false)
+      const turns = useMemo(() => open ? conversationTurns(outline, rendered) : [], [open, outline, rendered])
+      const search = query.trim().toLocaleLowerCase()
+      const matches = turns.filter(([turn, prompt]) =>
+        !search || prompt.toLocaleLowerCase().includes(search) || String(turn).includes(search))
+
+      useEffect(() => {
+        const node = panel.current
+        function onToggle(event) {
+          if (event.newState !== 'closed') return
+          if (frame.current !== null) window.cancelAnimationFrame(frame.current)
+          frame.current = null
+          setOpen(false)
+        }
+        node?.addEventListener('toggle', onToggle)
+        return () => {
+          node?.removeEventListener('toggle', onToggle)
+          if (frame.current !== null) window.cancelAnimationFrame(frame.current)
+          frame.current = null
+        }
+      }, [])
+
+      function jump(turn) {
+        if (frame.current !== null) window.cancelAnimationFrame(frame.current)
+        frame.current = null
+        setFailure(false)
+        const root = activeConversation(sessionId)
+        const index = turns.findIndex(([number]) => number === turn)
+        // Keep the stock rail's history paging and follow-tail behavior.
+        const rail = root?.querySelector('[data-conversation-scroll] nav:has(button[data-index])')
+        const track = rail?.querySelector('button[data-index]')?.parentElement
+        const scroller = track?.parentElement
+        const count = track ? Math.round((track.scrollHeight - TURN_RAIL_PADDING) / TURN_MARK_PITCH) : 0
+        const canUseRail = index >= 0 && scroller && count === turns.length
+        let retries = 0
+
+        function finish(ok) {
+          setJumping(false)
+          setFailure(!ok)
+          if (ok && panel.current?.matches(':popover-open')) panel.current.hidePopover()
+        }
+        function go() {
+          frame.current = null
+          if (!panel.current?.matches(':popover-open')) {
+            setJumping(false)
+            return
+          }
+          if (!root || activeConversation(sessionId) !== root) {
+            finish(false)
+            return
+          }
+          if (canUseRail) {
+            const mark = rail.querySelector('button[data-index="' + index + '"]')
+            if (mark) {
+              mark.click()
+              finish(true)
+              return
+            }
+            if (retries === 0) {
+              scroller.scrollTop = index * TURN_MARK_PITCH + TURN_RAIL_PADDING / 2 - scroller.clientHeight / 2
+            }
+            if (retries++ < 24) {
+              frame.current = window.requestAnimationFrame(go)
+              return
+            }
+          }
+          const node = root.querySelector(USER_TURN_SELECTOR + '[data-chat-turn="' + turn + '"]')
+          if (node?.getClientRects().length) {
+            node.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'instant' : 'smooth' })
+            finish(true)
+          } else finish(false)
+        }
+        setJumping(true)
+        go()
+      }
+
+      return h(SessionPopover, {
+        label: '作战记录',
+        buttonClass: 'eva-sync',
+        trigger: 'LOG',
+        panelRef: panel,
+        onOpen: () => {
+          if (panel.current?.matches(':popover-open')) return
+          setRendered(renderedPrompts(activeConversation(sessionId)))
+          setQuery('')
+          setFailure(false)
+          setJumping(false)
+          setOpen(true)
+        },
+      },
+      open && h(React.Fragment, null,
+      h('input', {
+        className: 'eva-session-panel__search',
+        type: 'search',
+        placeholder: '搜索消息或轮次',
+        'aria-label': '搜索当前会话消息或轮次',
+        value: query,
+        onChange: event => setQuery(event.target.value),
+      }),
+      jumping && h('p', { className: 'eva-session-panel__note', role: 'status' }, '正在定位…'),
+      failure && h('p', { className: 'eva-session-panel__note', role: 'status' }, '暂时无法跳到该轮。请切回聊天视图后重试。'),
+      matches.length > 0
+        ? h('ul', { className: 'eva-session-panel__list' },
+          matches.slice().reverse().map(([turn, prompt]) =>
+            h('li', { key: turn },
+              h('button', { type: 'button', className: 'eva-session-panel__row', onClick: () => jump(turn) },
+                '第 ' + turn + ' 轮 · ' + (prompt || '用户消息')))))
+        : h('p', { className: 'eva-session-panel__note' }, search ? '没有匹配的消息。' : '当前会话暂无可跳转的消息。')))
+    }
+
+    const PET_SIGNALS = {
+      idle: ['Idle', ''],
+      working: ['Session running', '…'],
+      waiting: ['Waiting for input', '!'],
+      settled: ['Turn ended', '•'],
+      sleeping: ['Asleep', 'Z'],
+    }
+
+    function usePetState(activity, sessionId) {
+      const [rest, setRest] = useState('idle')
+      const [wakeCount, setWakeCount] = useState(0)
+      const lastActivity = useRef({ sessionId, activity })
+      useEffect(() => {
+        const previous = lastActivity.current
+        lastActivity.current = { sessionId, activity }
+        if (activity !== 'idle') return
+        const settled = sessionId === previous.sessionId && previous.activity !== 'idle'
+        setRest(settled ? 'settled' : 'idle')
+        const reset = settled ? window.setTimeout(() => setRest('idle'), 2400) : null
+        const sleep = window.setTimeout(() => setRest('sleeping'), 60_000)
+        return () => {
+          window.clearTimeout(reset)
+          window.clearTimeout(sleep)
+        }
+      }, [activity, sessionId, wakeCount])
+      return [activity === 'idle' ? rest : activity, () => setWakeCount(count => count + 1)]
+    }
+
+    function usePetPosition(marker) {
+      const [position, setPosition] = useState(null)
+      useLayoutEffect(() => {
+        const node = marker.current
+        if (!node) return
+        const seat = node.closest('[data-composer-seat]')
+        const scope = seat ?? node.closest('[data-conversation-session]') ?? node.parentElement
+        if (!scope) return
+        let card
+        let frame = null
+        const resize = new ResizeObserver(schedule)
+        const changes = new MutationObserver(schedule)
+
+        function measure() {
+          frame = null
+          const anchor = node.closest('[data-composer-card]')
+            ?? scope.querySelector('[data-composer-card]')
+            ?? seat
+          if (anchor !== card) {
+            if (card && card !== scope) resize.unobserve(card)
+            if (anchor && anchor !== scope) resize.observe(anchor)
+            card = anchor
+          }
+          const rect = card?.getBoundingClientRect()
+          const visible = rect && rect.width > 0 && rect.height > 0
+            && rect.top >= 36 && rect.top < window.innerHeight
+            && rect.right > 0 && rect.left < window.innerWidth
+          const top = visible ? Math.round(rect.top) : null
+          const right = visible ? Math.max(8, Math.round(window.innerWidth - rect.right + 10)) : null
+          setPosition(previous => {
+            if (!visible) return null
+            if (previous?.top === top && previous.right === right) return previous
+            return { top, right }
+          })
+        }
+        function schedule() {
+          if (frame === null) frame = window.requestAnimationFrame(measure)
+        }
+
+        changes.observe(scope, { childList: true, subtree: true })
+        resize.observe(scope)
+        window.addEventListener('resize', schedule)
+        window.addEventListener('scroll', schedule, true)
+        measure()
+        return () => {
+          changes.disconnect()
+          resize.disconnect()
+          if (frame !== null) window.cancelAnimationFrame(frame)
+          window.removeEventListener('resize', schedule)
+          window.removeEventListener('scroll', schedule, true)
+        }
+      }, [marker])
+      return position
+    }
+
+    function EvaDeskPets({ pets, modes, activity, sessionId }) {
+      const marker = useRef(null)
+      const position = usePetPosition(marker)
+      const [state, wake] = usePetState(activity, sessionId)
+      const [label, signal] = PET_SIGNALS[state]
+      return h(React.Fragment, null,
+        h('span', { ref: marker, hidden: true }),
+        position && createPortal(h('div', {
+          className: 'eva-desk-pets',
+          'data-pet-state': state,
+          style: { top: position.top, right: 'min(' + position.right + 'px, max(8px, calc(100vw - 244px)))' },
+        },
+        pets.map(({ id, name, sprite }) => {
+          const animated = modes[id] === 'animated'
+          return h(animated ? 'button' : 'span', {
+            key: id,
+            type: animated ? 'button' : undefined,
+            role: animated ? undefined : 'img',
+            className: 'eva-desk-pets__pet',
+            'data-motion': animated ? 'on' : 'off',
+            'aria-label': name + ' · ' + label,
+            title: name + ' · ' + label,
+            onClick: animated ? (event) => {
+              if (state === 'sleeping') wake()
+              if (prefersReducedMotion()) return
+              event.currentTarget.animate([
+                { transform: 'translateY(0)' },
+                { transform: 'translateY(-8px)', offset: 0.42 },
+                { transform: 'translateY(0)' },
+              ], { duration: 320, easing: 'steps(5, end)' })
+            } : undefined,
+          },
+          h('img', { src: sprite, alt: '', draggable: false }),
+          signal && h('span', { className: 'eva-desk-pets__signal', 'aria-hidden': true }, signal))
+        })), document.body))
     }
 
     function EvaRunningDock(props) {
       const useSession = props && props.useSession
-      const running = typeof useSession === 'function' ? Boolean(useSession(s => s && s.running === true)) : false
+      const readSession = typeof useSession === 'function'
+      const running = readSession ? Boolean(useSession(s => s?.running === true)) : false
+      const waiting = readSession ? Boolean(useSession(s => s?.pendingInteraction != null)) : false
+      const sessionId = readSession ? useSession(s => s?.id) : null
+      const activity = waiting ? 'waiting' : running ? 'working' : 'idle'
+      const modes = usePetModes()
+      const pets = DESK_PETS.filter(({ id }) => modes[id] !== 'off')
       const [elapsed, setElapsed] = useState(0)
       const startRef = useRef(0)
 
@@ -1979,17 +2505,18 @@ html body[data-dsh-eva] .eva-running__clock {
         }
       }, [running])
 
-      if (!running) return null
       const totalSec = Math.floor(elapsed / 1000)
       const mm = pad(Math.floor(totalSec / 60))
       const ss = pad(totalSec % 60)
       const ds = Math.floor((elapsed % 1000) / 100)
 
-      return h('div', { className: 'eva-running', role: 'status', 'aria-live': 'polite' },
+      return h(React.Fragment, null,
+        pets.length > 0 && h(EvaDeskPets, { pets, modes, activity, sessionId }),
+        running && h('div', { className: 'eva-running', role: 'status', 'aria-live': 'polite' },
         h('span', { className: 'eva-running__tag' }, '内部電源 // INTERNAL POWER'),
         h('span', { className: 'eva-running__track', 'aria-hidden': true },
           h('span', { className: 'eva-running__beam' })),
-        h('span', { className: 'eva-running__clock' }, mm + ':' + ss + '.' + ds))
+        h('span', { className: 'eva-running__clock' }, mm + ':' + ss + '.' + ds)))
     }
 
     /* ------------------------------------------------------------------ *
@@ -2086,6 +2613,12 @@ html body[data-dsh-eva] .eva-running__clock {
         id: 'eva-sync-plate',
         order: 5,
       }, EvaSyncPlate))
+
+      ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
+        name: 'conversation.session.header.utilities',
+        id: 'eva-operation-log',
+        order: 6,
+      }, EvaOperationLog))
 
       ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
         name: 'conversation.input.dock',
