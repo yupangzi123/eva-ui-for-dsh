@@ -2,16 +2,18 @@ window.__ModuleLoader__.load({
   id: 'dsh-eva-ui',
   factory(require) {
     const React = require('react')
-    const { useCallback, useEffect, useRef, useState } = React
+    const { useCallback, useEffect, useMemo, useRef, useState } = React
     const h = React.createElement
 
     /* ------------------------------------------------------------------ *
-     * EVA-01 / NERV Cinematic Command Terminal (v1.0.0)
-     * - Full-screen 60fps Canvas 3D A.T. Field & S2 Core Launch Sequence
-     *   with armored Entry Plug blast shutters, 3D-angled cockpit wings,
-     *   mouse parallax, live boot log & interactive launch trigger.
-     * - Ambient 60fps perimeter Canvas (LCL particles + honeycomb pulses)
-     *   + EVA-01 shoulder pylon HUD + Hero mecha centerpiece + MAGI rail.
+     * EVA-01 / NERV Command Terminal (v1.1.0)
+     * - Crisp 32x32 hand-crafted Pixel-Art EVA-01 sprite across Hero,
+     *   Sidebar, and Launch Cage (zero crude polygon stitching).
+     * - 100% original Evangelion Launch Sequence:
+     *   60fps Central Dogma Honeycomb Wave + Dual-Channel Synchro
+     *   Oscilloscope Canvas, Gainax compressed serif title card,
+     *   MAGI Triangular Tri-Core Voting Diagram (MELCHIOR/BALTHASAR/CASPER),
+     *   and scanned Pixel EVA-01 Launch Cage.
      * - Zero external dependencies; clean teardown inside ctx.effect.
      * ------------------------------------------------------------------ */
     const CSS = `
@@ -424,26 +426,12 @@ html body[data-dsh-eva] {
 }
 
 /* ============ 02 · type, selection, focus, controls ============ */
-html body[data-dsh-eva] ::selection {
-  background: var(--eva-accent-fill);
-  color: var(--eva-accent-on);
-}
-html body[data-dsh-eva] :focus-visible {
-  outline-color: var(--eva-accent);
-}
-html body[data-dsh-eva] ::-webkit-scrollbar-thumb {
-  border-radius: 0;
-}
-html body[data-dsh-eva] :where(input, textarea, [contenteditable="true"]) {
-  caret-color: var(--eva-accent);
-}
-html body[data-dsh-eva] :where(a) {
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-}
-html body[data-dsh-eva] :where(code, kbd, samp, pre) {
-  font-variant-ligatures: none;
-}
+html body[data-dsh-eva] ::selection { background: var(--eva-accent-fill); color: var(--eva-accent-on); }
+html body[data-dsh-eva] :focus-visible { outline-color: var(--eva-accent); }
+html body[data-dsh-eva] ::-webkit-scrollbar-thumb { border-radius: 0; }
+html body[data-dsh-eva] :where(input, textarea, [contenteditable="true"]) { caret-color: var(--eva-accent); }
+html body[data-dsh-eva] :where(a) { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+html body[data-dsh-eva] :where(code, kbd, samp, pre) { font-variant-ligatures: none; }
 html body[data-dsh-eva] :where(kbd) {
   border: 1px solid var(--eva-accent);
   border-bottom-width: 2px;
@@ -457,14 +445,7 @@ html body[data-dsh-eva] :where(kbd) {
 html body[data-dsh-eva] :where(hr) {
   border: 0;
   height: 2px;
-  background: linear-gradient(
-    90deg,
-    var(--eva-accent) 0 28px,
-    transparent 28px 34px,
-    var(--eva-accent-2) 34px calc(100% - 34px),
-    transparent calc(100% - 34px) calc(100% - 28px),
-    var(--eva-accent-3) calc(100% - 28px) 100%
-  );
+  background: linear-gradient(90deg, var(--eva-accent) 0 28px, transparent 28px 34px, var(--eva-accent-2) 34px calc(100% - 34px), transparent calc(100% - 34px) calc(100% - 28px), var(--eva-accent-3) calc(100% - 28px) 100%);
 }
 
 /* ============ 03 · host surfaces (EVA-01 ENTRY PLUG console & NERV dossier) ============ */
@@ -560,9 +541,7 @@ html body[data-dsh-eva] [data-composer-card]:focus-within::before {
   box-shadow: var(--eva-glow);
 }
 
-html body[data-dsh-eva] [data-conversation-scroll] {
-  scrollbar-color: color-mix(in srgb, var(--eva-accent) 44%, transparent) transparent;
-}
+html body[data-dsh-eva] [data-conversation-scroll] { scrollbar-color: color-mix(in srgb, var(--eva-accent) 44%, transparent) transparent; }
 html body[data-dsh-eva] [data-conversation-scroll] [class*="markdown"] :where(h1, h2, h3, h4, h5, h6) {
   font-family: var(--eva-font-display);
   font-weight: 900;
@@ -592,13 +571,7 @@ html body[data-dsh-eva] [data-conversation-scroll] [class*="markdown"] blockquot
   border: 1px solid color-mix(in srgb, var(--eva-alert) 42%, var(--eva-line));
   border-left: 5px solid var(--eva-alert);
   padding: 8px 14px;
-  background:
-    repeating-linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--eva-alert) 8%, transparent) 0 8px,
-      transparent 8px 16px
-    ),
-    color-mix(in srgb, var(--eva-panel2) 76%, transparent);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--eva-alert) 8%, transparent) 0 8px, transparent 8px 16px), color-mix(in srgb, var(--eva-panel2) 76%, transparent);
   color: var(--eva-ink2);
   font-style: normal;
 }
@@ -613,9 +586,7 @@ html body[data-dsh-eva] [data-conversation-scroll] [class*="markdown"] pre {
   border: 1px solid color-mix(in srgb, var(--eva-accent-2) 52%, var(--eva-line-strong));
   border-left: 3.5px solid var(--eva-accent);
   border-radius: 2px;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--eva-accent) 20%, transparent),
-    0 4px 20px rgba(0, 0, 0, 0.32);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--eva-accent) 20%, transparent), 0 4px 20px rgba(0, 0, 0, 0.32);
 }
 html body[data-dsh-eva] [data-conversation-scroll] [class*="markdown"] :where(table) {
   border-collapse: collapse;
@@ -633,27 +604,18 @@ html body[data-dsh-eva] [data-conversation-scroll] [class*="markdown"] :where(th
   border-color: var(--eva-line-strong);
   border-bottom: 2px solid var(--eva-accent);
 }
-html body[data-dsh-eva] [data-conversation-scroll] [class*="markdown"] :where(td) {
-  border-color: var(--eva-line);
-}
-html body[data-dsh-eva] [data-conversation-scroll] [class*="markdown"] :where(tbody tr:nth-child(even)) {
-  background: color-mix(in srgb, var(--eva-accent-2) 8%, transparent);
-}
+html body[data-dsh-eva] [data-conversation-scroll] [class*="markdown"] :where(td) { border-color: var(--eva-line); }
+html body[data-dsh-eva] [data-conversation-scroll] [class*="markdown"] :where(tbody tr:nth-child(even)) { background: color-mix(in srgb, var(--eva-accent-2) 8%, transparent); }
 html body[data-dsh-eva] [data-chat-flow] [data-message-bubble] {
   border: 1px solid color-mix(in srgb, var(--eva-accent-2) 58%, var(--eva-line));
   border-left: 4px solid var(--eva-accent);
   border-radius: 2px 5px 5px 2px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--eva-accent-2) 20%, var(--eva-panel)), color-mix(in srgb, var(--eva-accent) 7%, var(--eva-panel)));
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--eva-accent) 24%, transparent),
-    0 3px 16px rgba(0, 0, 0, 0.26);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--eva-accent) 24%, transparent), 0 3px 16px rgba(0, 0, 0, 0.26);
 }
-html body[data-dsh-eva] [data-chat-flow] [data-message-bubble]:focus-visible {
-  outline: 1px solid var(--eva-accent);
-  outline-offset: 2px;
-}
+html body[data-dsh-eva] [data-chat-flow] [data-message-bubble]:focus-visible { outline: 1px solid var(--eva-accent); outline-offset: 2px; }
 
-/* ============ 04 · live ambient HUD overlay (60fps Canvas + EVA-01 Pylons + Honeycomb) ============ */
+/* ============ 04 · live ambient HUD overlay ============ */
 html body[data-dsh-eva] .eva-hud {
   position: fixed;
   inset: 0;
@@ -677,15 +639,8 @@ html body[data-dsh-eva][data-eva-crt="off"] .eva-hud__scan,
 html body[data-dsh-eva][data-eva-crt="off"] .eva-hud__grain,
 html body[data-dsh-eva][data-eva-crt="off"] .eva-hud__sweep,
 html body[data-dsh-eva][data-eva-crt="off"] .eva-hud__vignette,
-html body[data-dsh-eva][data-eva-crt="off"] .eva-hud__halftone {
-  opacity: 0;
-}
-html body[data-dsh-eva] .eva-hud__aura {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
+html body[data-dsh-eva][data-eva-crt="off"] .eva-hud__halftone { opacity: 0; }
+html body[data-dsh-eva] .eva-hud__aura { position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s ease; }
 html body[data-dsh-eva][data-ds-dark-theme][data-eva-variant="unit01"] .eva-hud__aura {
   opacity: 1;
   background:
@@ -702,95 +657,47 @@ html body[data-dsh-eva] .eva-hud__hex {
   mask-image: radial-gradient(90% 82% at 50% 48%, transparent 44%, rgba(0, 0, 0, 0.56) 72%, #000 100%);
   transition: opacity 0.28s ease;
 }
-html body[data-dsh-eva][data-eva-variant="eoe"] .eva-hud__hex {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 0L56 16.33V49L28 65.33L0 49V16.33Z M28 98L56 81.67V49 M0 49V81.67L28 98' fill='none' stroke='%23ffac1e' stroke-opacity='0.8' stroke-width='1'/%3E%3C/svg%3E");
-}
-html body[data-dsh-eva][data-eva-variant="roe"] .eva-hud__hex {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 0L56 16.33V49L28 65.33L0 49V16.33Z M28 98L56 81.67V49 M0 49V81.67L28 98' fill='none' stroke='%23b884ff' stroke-opacity='0.84' stroke-width='1'/%3E%3C/svg%3E");
-}
-html body[data-dsh-eva][data-eva-variant="eva05"] .eva-hud__hex {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 0L56 16.33V49L28 65.33L0 49V16.33Z M28 98L56 81.67V49 M0 49V81.67L28 98' fill='none' stroke='%23ffd44a' stroke-opacity='0.82' stroke-width='1'/%3E%3C/svg%3E");
-}
-html body[data-dsh-eva][data-eva-alert="on"] .eva-hud__hex {
-  opacity: 0.34;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 0L56 16.33V49L28 65.33L0 49V16.33Z M28 98L56 81.67V49 M0 49V81.67L28 98' fill='none' stroke='%23ff261b' stroke-opacity='0.95' stroke-width='1.2'/%3E%3C/svg%3E");
-}
-html body[data-dsh-eva] .eva-hud__pylon {
-  position: absolute;
-  top: 40px;
-  bottom: 44px;
-  width: 7px;
-  opacity: 0.9;
-}
+html body[data-dsh-eva][data-eva-variant="eoe"] .eva-hud__hex { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 0L56 16.33V49L28 65.33L0 49V16.33Z M28 98L56 81.67V49 M0 49V81.67L28 98' fill='none' stroke='%23ffac1e' stroke-opacity='0.8' stroke-width='1'/%3E%3C/svg%3E"); }
+html body[data-dsh-eva][data-eva-variant="roe"] .eva-hud__hex { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 0L56 16.33V49L28 65.33L0 49V16.33Z M28 98L56 81.67V49 M0 49V81.67L28 98' fill='none' stroke='%23b884ff' stroke-opacity='0.84' stroke-width='1'/%3E%3C/svg%3E"); }
+html body[data-dsh-eva][data-eva-variant="eva05"] .eva-hud__hex { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 0L56 16.33V49L28 65.33L0 49V16.33Z M28 98L56 81.67V49 M0 49V81.67L28 98' fill='none' stroke='%23ffd44a' stroke-opacity='0.82' stroke-width='1'/%3E%3C/svg%3E"); }
+html body[data-dsh-eva][data-eva-alert="on"] .eva-hud__hex { opacity: 0.34; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 0L56 16.33V49L28 65.33L0 49V16.33Z M28 98L56 81.67V49 M0 49V81.67L28 98' fill='none' stroke='%23ff261b' stroke-opacity='0.95' stroke-width='1.2'/%3E%3C/svg%3E"); }
+
+html body[data-dsh-eva] .eva-hud__pylon { position: absolute; top: 40px; bottom: 44px; width: 7px; opacity: 0.9; }
 html body[data-dsh-eva] .eva-hud__pylon--left {
   left: 0;
-  background: linear-gradient(
-    to bottom,
-    var(--eva-accent-2) 0 18%,
-    var(--eva-accent) 18% 32%,
-    transparent 32% 35%,
-    var(--eva-accent-2) 35% 74%,
-    var(--eva-accent-3) 74% 86%,
-    var(--eva-accent) 86% 100%
-  );
+  background: linear-gradient(to bottom, var(--eva-accent-2) 0 18%, var(--eva-accent) 18% 32%, transparent 32% 35%, var(--eva-accent-2) 35% 74%, var(--eva-accent-3) 74% 86%, var(--eva-accent) 86% 100%);
   clip-path: polygon(0 0, 100% 10px, 100% calc(100% - 10px), 0 100%);
 }
 html body[data-dsh-eva] .eva-hud__pylon--right {
   right: 0;
-  background: linear-gradient(
-    to bottom,
-    var(--eva-accent-3) 0 14%,
-    var(--eva-accent) 14% 28%,
-    transparent 28% 31%,
-    var(--eva-accent-2) 31% 76%,
-    var(--eva-accent) 76% 100%
-  );
+  background: linear-gradient(to bottom, var(--eva-accent-3) 0 14%, var(--eva-accent) 14% 28%, transparent 28% 31%, var(--eva-accent-2) 31% 76%, var(--eva-accent) 76% 100%);
   clip-path: polygon(0 10px, 100% 0, 100% 100%, 0 calc(100% - 10px));
 }
-html body[data-dsh-eva][data-ds-dark-theme] .eva-hud__pylon {
-  box-shadow: var(--eva-glow);
-}
+html body[data-dsh-eva][data-ds-dark-theme] .eva-hud__pylon { box-shadow: var(--eva-glow); }
 html body[data-dsh-eva] .eva-hud__scan {
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.22) 0,
-    rgba(0, 0, 0, 0.22) 1px,
-    transparent 1px,
-    transparent 3px
-  );
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 0, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 3px);
   opacity: 0.06;
   mask-image: linear-gradient(to bottom, #000 0 76%, transparent 95%);
   transition: opacity 0.2s ease;
 }
 html body[data-dsh-eva][data-ds-dark-theme] .eva-hud__scan { opacity: 0.12; }
 html body[data-dsh-eva] .eva-hud__grain {
-  position: absolute;
-  inset: 0;
-  opacity: 0.035;
+  position: absolute; inset: 0; opacity: 0.035;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
   transition: opacity 0.2s ease;
 }
 html body[data-dsh-eva] .eva-hud__vignette {
-  position: absolute;
-  inset: 0;
+  position: absolute; inset: 0;
   background: radial-gradient(130% 100% at 50% 45%, transparent 60%, rgba(0, 0, 0, 0.16) 100%);
   transition: opacity 0.2s ease;
 }
-html body[data-dsh-eva][data-ds-dark-theme] .eva-hud__vignette {
-  background: radial-gradient(130% 100% at 50% 45%, transparent 50%, rgba(0, 0, 0, 0.42) 100%);
-}
+html body[data-dsh-eva][data-ds-dark-theme] .eva-hud__vignette { background: radial-gradient(130% 100% at 50% 45%, transparent 50%, rgba(0, 0, 0, 0.42) 100%); }
 html body[data-dsh-eva][data-eva-alert="on"] .eva-hud__vignette {
   background: radial-gradient(120% 95% at 50% 48%, transparent 45%, rgba(255, 24, 16, 0.36) 100%);
   animation: eva-alert-vignette 1.8s ease-in-out infinite;
 }
-html body[data-dsh-eva] .eva-hud__halftone {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.28s ease;
-}
+html body[data-dsh-eva] .eva-hud__halftone { position: absolute; inset: 0; opacity: 0; transition: opacity 0.28s ease; }
 html body[data-dsh-eva][data-ds-dark-theme][data-eva-variant="eva05"] .eva-hud__halftone {
   opacity: 0.36;
   background:
@@ -799,478 +706,378 @@ html body[data-dsh-eva][data-ds-dark-theme][data-eva-variant="eva05"] .eva-hud__
   mask-image: radial-gradient(108% 92% at 50% 50%, transparent 54%, #000 100%);
 }
 html body[data-dsh-eva] .eva-hud__sweep {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 22vh;
+  position: absolute; left: 0; right: 0; height: 22vh;
   background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--eva-accent) 11%, transparent), transparent);
-  animation: eva-sweep 14s linear infinite;
-  opacity: 0.42;
+  animation: eva-sweep 14s linear infinite; opacity: 0.42;
   mask-image: linear-gradient(to bottom, #000 0 72%, transparent 94%);
   transition: opacity 0.2s ease;
 }
-html body[data-dsh-eva] .eva-hud__frame {
-  position: absolute;
-  inset: 5px 5px 34px 5px;
-  border: 1px solid color-mix(in srgb, var(--eva-accent-2) 38%, var(--eva-line));
-}
-html body[data-dsh-eva] .eva-hud__topbar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--eva-grad);
-  opacity: 0.95;
-}
+html body[data-dsh-eva] .eva-hud__frame { position: absolute; inset: 5px 5px 34px 5px; border: 1px solid color-mix(in srgb, var(--eva-accent-2) 38%, var(--eva-line)); }
+html body[data-dsh-eva] .eva-hud__topbar { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--eva-grad); opacity: 0.95; }
 html body[data-dsh-eva][data-eva-alert="on"] .eva-hud__topbar {
   height: 6px;
   background: repeating-linear-gradient(135deg, #ff261b 0 12px, #090202 12px 24px);
   box-shadow: 0 0 20px rgba(255, 38, 27, 0.78);
 }
 html body[data-dsh-eva] .eva-hud__top-ticks {
-  position: absolute;
-  top: 4px;
-  left: 38px;
-  right: 38px;
-  height: 7px;
-  opacity: 0.6;
+  position: absolute; top: 4px; left: 38px; right: 38px; height: 7px; opacity: 0.6;
   background:
     repeating-linear-gradient(90deg, var(--eva-tick) 0 2px, transparent 2px 6px, var(--eva-tick) 6px 8px, transparent 8px 80px) left top / 100% 3px no-repeat,
     repeating-linear-gradient(90deg, transparent 0 3px, var(--eva-accent-3) 3px 5px, transparent 5px 80px) left 4px / 100% 3px no-repeat;
 }
-html body[data-dsh-eva][data-ds-dark-theme] .eva-hud__top-ticks {
-  opacity: 0.88;
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--eva-tick) 78%, transparent));
-}
-html body[data-dsh-eva] .eva-hud__corner {
-  position: absolute;
-  width: 26px;
-  height: 26px;
-  color: var(--eva-accent);
-  opacity: 0.95;
-}
-html body[data-dsh-eva][data-ds-dark-theme] .eva-hud__corner {
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--eva-accent) 80%, transparent));
-}
+html body[data-dsh-eva][data-ds-dark-theme] .eva-hud__top-ticks { opacity: 0.88; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--eva-tick) 78%, transparent)); }
+html body[data-dsh-eva] .eva-hud__corner { position: absolute; width: 26px; height: 26px; color: var(--eva-accent); opacity: 0.95; }
+html body[data-dsh-eva][data-ds-dark-theme] .eva-hud__corner { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--eva-accent) 80%, transparent)); }
 html body[data-dsh-eva] .eva-hud__corner--tl { top: 8px; left: 10px; border-top: 2.5px solid currentColor; border-left: 2.5px solid currentColor; }
 html body[data-dsh-eva] .eva-hud__corner--tr { top: 8px; right: 10px; border-top: 2.5px solid currentColor; border-right: 2.5px solid currentColor; }
 html body[data-dsh-eva] .eva-hud__corner--bl { left: 10px; bottom: 37px; border-bottom: 2.5px solid currentColor; border-left: 2.5px solid currentColor; }
 html body[data-dsh-eva] .eva-hud__corner--br { right: 10px; bottom: 37px; border-bottom: 2.5px solid currentColor; border-right: 2.5px solid currentColor; }
 html body[data-dsh-eva] .eva-hud__ruler {
-  position: absolute;
-  top: 54px;
-  bottom: 62px;
-  left: 8px;
-  width: 11px;
-  opacity: 0.62;
+  position: absolute; top: 54px; bottom: 62px; left: 8px; width: 11px; opacity: 0.62;
   background:
     repeating-linear-gradient(to bottom, color-mix(in srgb, var(--eva-tick) 66%, transparent) 0 1px, transparent 1px 8px) left / 5px 100% no-repeat,
     repeating-linear-gradient(to bottom, var(--eva-accent) 0 1.5px, transparent 1.5px 40px) left / 11px 100% no-repeat;
 }
 html body[data-dsh-eva] .eva-hud__ruler--right {
-  left: auto;
-  right: 8px;
+  left: auto; right: 8px;
   background:
     repeating-linear-gradient(to bottom, color-mix(in srgb, var(--eva-tick) 66%, transparent) 0 1px, transparent 1px 8px) right / 5px 100% no-repeat,
     repeating-linear-gradient(to bottom, var(--eva-accent) 0 1.5px, transparent 1.5px 40px) right / 11px 100% no-repeat;
 }
 html body[data-dsh-eva] .eva-hud__telemetry {
-  position: absolute;
-  right: 22px;
-  bottom: 46px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  font-size: 8.5px;
-  font-weight: 800;
-  letter-spacing: 0.22em;
-  color: var(--eva-ink3);
-  opacity: 0.82;
+  position: absolute; right: 22px; bottom: 46px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+  font-size: 8.5px; font-weight: 800; letter-spacing: 0.22em; color: var(--eva-ink3); opacity: 0.82;
 }
-html body[data-dsh-eva] .eva-hud__telemetry-accent {
-  color: var(--eva-accent);
-  text-shadow: var(--eva-glow);
-}
+html body[data-dsh-eva] .eva-hud__telemetry-accent { color: var(--eva-accent); text-shadow: var(--eva-glow); }
 
-/* ============ 05 · CINEMATIC 3D CANVAS EVA-01 LAUNCH STAGE (inspired by jarvis_start_up) ============ */
-html body[data-dsh-eva] .eva-boot {
+/* ============ 05 · ORIGINAL EVANGELION CENTRAL DOGMA LAUNCH SCREEN (6.2s) ============ */
+html body[data-dsh-eva] .eva-launch {
   position: fixed;
   inset: 0;
   z-index: 80;
   pointer-events: auto;
   overflow: hidden;
-  background: #04020a;
+  background: #05030c;
   color: #f4f2ff;
   font-family: var(--eva-font-mono);
   user-select: none;
-  transition: opacity 0.55s cubic-bezier(0.22, 0.8, 0.2, 1), transform 0.55s cubic-bezier(0.22, 0.8, 0.2, 1);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  transition: opacity 0.52s cubic-bezier(0.22, 0.8, 0.2, 1);
 }
-html body[data-dsh-eva] .eva-boot.is-exiting {
+html body[data-dsh-eva] .eva-launch.is-exiting {
   opacity: 0;
-  transform: scale(1.03);
   pointer-events: none;
 }
-html body[data-dsh-eva] .eva-boot__canvas {
+html body[data-dsh-eva] .eva-launch__canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
 }
-/* Armored Entry Plug blast shutters parting on launch */
-html body[data-dsh-eva] .eva-boot__shutter {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 50%;
-  z-index: 30;
-  background:
-    repeating-linear-gradient(135deg, rgba(82, 255, 59, 0.08) 0 14px, transparent 14px 28px),
-    linear-gradient(180deg, #0b0618, #04020a);
-  pointer-events: none;
-}
-html body[data-dsh-eva] .eva-boot__shutter--top {
-  top: 0;
-  border-bottom: 2px solid var(--eva-accent);
-  box-shadow: 0 4px 24px color-mix(in srgb, var(--eva-accent) 65%, transparent);
-  animation: eva-shutter-top 0.85s cubic-bezier(0.75, 0, 0.2, 1) 0.12s forwards;
-}
-html body[data-dsh-eva] .eva-boot__shutter--bot {
-  bottom: 0;
-  border-top: 2px solid var(--eva-accent);
-  box-shadow: 0 -4px 24px color-mix(in srgb, var(--eva-accent) 65%, transparent);
-  animation: eva-shutter-bot 0.85s cubic-bezier(0.75, 0, 0.2, 1) 0.12s forwards;
-}
-/* Top & bottom hazard caution trim */
-html body[data-dsh-eva] .eva-boot__hazard-top,
-html body[data-dsh-eva] .eva-boot__hazard-bot {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 6px;
+/* Top & bottom scrolling industrial Evangelion caution tape */
+html body[data-dsh-eva] .eva-launch__tape {
+  position: relative;
   z-index: 10;
-  background: repeating-linear-gradient(135deg, var(--eva-accent) 0 12px, #05030b 12px 22px, var(--eva-accent-3) 22px 28px, #05030b 28px 38px);
-  opacity: 0.92;
+  height: 14px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--eva-accent) 0 14px,
+    #070410 14px 26px,
+    var(--eva-accent-3) 26px 34px,
+    #070410 34px 46px
+  );
+  background-size: 65px 14px;
+  animation: eva-tape-scroll 2.2s linear infinite;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--eva-accent) 45%, transparent);
 }
-html body[data-dsh-eva] .eva-boot__hazard-top { top: 0; }
-html body[data-dsh-eva] .eva-boot__hazard-bot { bottom: 0; }
-
-/* Boot header bar */
-html body[data-dsh-eva] .eva-boot__top {
-  position: absolute;
-  top: 18px;
-  left: 26px;
-  right: 26px;
-  z-index: 12;
-  display: flex;
+html body[data-dsh-eva] .eva-launch__tape--bot {
+  animation-direction: reverse;
+}
+/* Main 2-column asymmetrical Evangelion Command Split */
+html body[data-dsh-eva] .eva-launch__grid {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.9fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: clamp(20px, 4vw, 64px);
+  padding: clamp(20px, 4vw, 56px) clamp(24px, 5vw, 76px);
+  min-height: 0;
 }
-html body[data-dsh-eva] .eva-boot__brand {
+/* Left column: Gainax Title Card + Authentic MAGI Triangular Voting Diagram */
+html body[data-dsh-eva] .eva-launch__left {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: flex-start;
+  min-width: 0;
 }
-html body[data-dsh-eva] .eva-boot__brand b {
-  font-size: 13px;
+html body[data-dsh-eva] .eva-launch__org {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 3px 10px;
+  border-left: 3px solid var(--eva-alert);
+  background: rgba(16, 10, 32, 0.78);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  color: var(--eva-accent-3);
+}
+html body[data-dsh-eva] .eva-launch__ep {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+html body[data-dsh-eva] .eva-launch__ep-jp {
+  font-family: var(--eva-font-display);
+  font-weight: 900;
+  font-size: clamp(20px, 2.4vw, 34px);
+  letter-spacing: 0.14em;
+  color: #f6f4ff;
+  transform: scaleX(0.8);
+  transform-origin: left center;
+}
+html body[data-dsh-eva] .eva-launch__ep-en {
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.34em;
-  color: #f4f2ff;
-  text-shadow: var(--eva-glow-2);
+  color: var(--eva-alert);
 }
-html body[data-dsh-eva] .eva-boot__brand span {
-  font-size: 9.5px;
-  letter-spacing: 0.24em;
-  color: var(--eva-accent);
+html body[data-dsh-eva] .eva-launch__rule {
+  width: min(100%, 480px);
+  height: 3px;
+  background: var(--eva-grad);
+  margin-bottom: 16px;
+  box-shadow: var(--eva-glow);
 }
-html body[data-dsh-eva] .eva-boot__stats {
-  display: flex;
-  align-items: center;
-  gap: 18px;
+html body[data-dsh-eva] .eva-launch__title {
+  display: grid;
+  gap: 0.02em;
+  font-family: var(--eva-font-display);
+  font-weight: 900;
+  font-size: clamp(44px, 7.6vw, 118px);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  color: #f7f5ff;
+  transform: scaleX(0.78);
+  transform-origin: left center;
+  text-shadow: var(--eva-title-glow);
 }
-html body[data-dsh-eva] .eva-boot__stat {
+html body[data-dsh-eva] .eva-launch__sub {
+  margin-top: 12px;
+  font-family: var(--eva-font-display);
+  font-weight: 700;
+  font-size: clamp(15px, 1.8vw, 24px);
+  letter-spacing: 0.1em;
+  color: #cfc8ec;
+  transform: scaleX(0.82);
+  transform-origin: left center;
+}
+/* Authentic MAGI Triangular Tri-Core Voting Block */
+html body[data-dsh-eva] .eva-magi-tri {
+  margin-top: clamp(18px, 2.8vw, 34px);
+  display: grid;
+  grid-template-columns: repeat(2, 136px);
+  gap: 8px;
+}
+html body[data-dsh-eva] .eva-magi-node {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border: 1.5px solid rgba(160, 102, 255, 0.45);
+  background: rgba(14, 9, 28, 0.82);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
 }
-html body[data-dsh-eva] .eva-boot__stat b {
-  font-size: 8.5px;
-  letter-spacing: 0.24em;
-  color: rgba(207, 200, 236, 0.65);
+html body[data-dsh-eva] .eva-magi-node--top {
+  grid-column: 1 / -1;
+  width: 164px;
+  justify-self: center;
 }
-html body[data-dsh-eva] .eva-boot__stat i {
-  font-style: normal;
-  font-size: 12px;
+html body[data-dsh-eva] .eva-magi-node.is-ok {
+  border-color: var(--eva-accent);
+  background: color-mix(in srgb, var(--eva-accent) 18%, rgba(10, 6, 22, 0.88));
+  box-shadow: var(--eva-glow);
+}
+html body[data-dsh-eva] .eva-magi-node__name {
+  font-size: 9px;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.18em;
+  color: #cfc8ec;
+}
+html body[data-dsh-eva] .eva-magi-node__state {
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  color: var(--eva-accent-3);
+}
+html body[data-dsh-eva] .eva-magi-node.is-ok .eva-magi-node__state {
   color: var(--eva-accent);
   text-shadow: var(--eva-glow);
 }
-html body[data-dsh-eva] .eva-boot__skip {
-  -webkit-appearance: none;
-  appearance: none;
-  padding: 5px 14px;
-  border: 1px solid var(--eva-accent);
-  background: color-mix(in srgb, var(--eva-accent) 16%, rgba(8, 4, 20, 0.78));
-  color: var(--eva-accent);
-  font: inherit;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.24em;
-  cursor: pointer;
-  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 100%, 0 100%);
-  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
-}
-html body[data-dsh-eva] .eva-boot__skip:hover {
-  background: var(--eva-accent-fill);
-  color: var(--eva-accent-on);
-  box-shadow: var(--eva-glow);
-}
 
-/* 3D Perspective Entry Plug Cockpit Wing Panels */
-html body[data-dsh-eva] .eva-boot__wing {
-  position: absolute;
-  top: 50%;
-  z-index: 10;
-  width: 236px;
-  padding: 14px 16px;
-  border: 1px solid color-mix(in srgb, var(--eva-accent-2) 58%, transparent);
-  background: linear-gradient(160deg, rgba(18, 11, 38, 0.72), rgba(7, 4, 16, 0.82));
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--eva-accent) 30%, transparent),
-    0 12px 34px rgba(0, 0, 0, 0.55);
-  pointer-events: none;
-  animation: eva-wing-in 0.75s cubic-bezier(0.22, 0.8, 0.2, 1) 0.35s both;
-}
-html body[data-dsh-eva] .eva-boot__wing--left {
-  left: clamp(18px, 3vw, 48px);
-  transform: translateY(-54%) perspective(900px) rotateY(16deg);
-  border-left: 3px solid var(--eva-accent);
-}
-html body[data-dsh-eva] .eva-boot__wing--right {
-  right: clamp(18px, 3vw, 48px);
-  transform: translateY(-54%) perspective(900px) rotateY(-16deg);
-  border-right: 3px solid var(--eva-accent-3);
-}
-html body[data-dsh-eva] .eva-boot__wing-head {
+/* Right column: Scanned Pixel-Art EVA-01 Launch Cage + Active Time Readout */
+html body[data-dsh-eva] .eva-launch__cage {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid color-mix(in srgb, var(--eva-accent-2) 40%, transparent);
+  gap: 14px;
+  padding: 20px 22px 18px;
+  border: 1.5px solid color-mix(in srgb, var(--eva-accent-2) 68%, transparent);
+  background: linear-gradient(165deg, rgba(20, 12, 42, 0.82), rgba(7, 4, 16, 0.92));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--eva-accent) 22%, transparent),
+    0 16px 48px rgba(0, 0, 0, 0.65);
+  position: relative;
+}
+html body[data-dsh-eva] .eva-launch__cage::before {
+  content: "CAGE-07 // EVA-01 LAUNCH BAY";
+  position: absolute;
+  top: -11px;
+  left: 14px;
+  padding: 1px 10px;
+  background: #070412;
+  border: 1px solid var(--eva-accent);
   font-size: 9px;
   font-weight: 800;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.22em;
   color: var(--eva-accent);
 }
-html body[data-dsh-eva] .eva-boot__tel-row {
-  margin-bottom: 10px;
-}
-html body[data-dsh-eva] .eva-boot__tel-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 8.5px;
-  letter-spacing: 0.16em;
-  color: rgba(235, 230, 255, 0.82);
-  margin-bottom: 4px;
-}
-html body[data-dsh-eva] .eva-boot__tel-meta i {
-  font-style: normal;
-  color: var(--eva-accent-3);
-  font-weight: 800;
-}
-html body[data-dsh-eva] .eva-boot__tel-track {
-  height: 4px;
-  background: rgba(160, 102, 255, 0.18);
+html body[data-dsh-eva] .eva-launch__sprite-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 208px;
+  height: 208px;
+  border: 1px solid color-mix(in srgb, var(--eva-accent) 42%, var(--eva-accent-2));
+  background:
+    linear-gradient(to right, rgba(82, 255, 59, 0.08) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(to bottom, rgba(82, 255, 59, 0.08) 1px, transparent 1px) 0 0 / 16px 16px,
+    radial-gradient(circle at 50% 48%, rgba(140, 72, 255, 0.28), rgba(6, 4, 14, 0.96) 72%);
   overflow: hidden;
 }
-html body[data-dsh-eva] .eva-boot__tel-fill {
-  height: 100%;
-  background: var(--eva-grad);
-  box-shadow: var(--eva-glow);
-  transition: width 0.25s ease-out;
-}
-html body[data-dsh-eva] .eva-boot__eq {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  align-items: end;
-  gap: 3px;
-  height: 22px;
-  margin-top: 10px;
-}
-html body[data-dsh-eva] .eva-boot__eq span {
-  display: block;
+html body[data-dsh-eva] .eva-launch__laser {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
   background: var(--eva-accent);
-  box-shadow: var(--eva-glow);
-  animation: eva-eq 1.1s ease-in-out infinite alternate;
+  box-shadow: 0 0 14px var(--eva-accent), 0 0 28px var(--eva-accent);
+  animation: eva-cage-scan 2.4s ease-in-out infinite;
 }
-html body[data-dsh-eva] .eva-boot__eq span:nth-child(odd) { background: var(--eva-accent-2); animation-duration: 0.85s; }
-html body[data-dsh-eva] .eva-boot__eq span:nth-child(3n) { animation-delay: 0.2s; }
-html body[data-dsh-eva] .eva-boot__eq span:nth-child(4n) { animation-delay: 0.45s; }
-
-/* Right wing MAGI Matrix cells */
-html body[data-dsh-eva] .eva-boot__matrix {
+html body[data-dsh-eva] .eva-launch__readout {
+  width: 100%;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin-bottom: 12px;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
-html body[data-dsh-eva] .eva-boot__mcell {
-  padding: 5px 4px;
+html body[data-dsh-eva] .eva-launch__metric {
+  padding: 6px 10px;
+  border: 1px solid rgba(160, 102, 255, 0.36);
+  background: rgba(10, 6, 22, 0.8);
+}
+html body[data-dsh-eva] .eva-launch__metric-k {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: #9e94c8;
+}
+html body[data-dsh-eva] .eva-launch__metric-v {
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--eva-accent);
+  text-shadow: var(--eva-glow);
+  font-variant-numeric: tabular-nums;
+}
+html body[data-dsh-eva] .eva-launch__metric-v--amber {
+  color: var(--eva-accent-3);
+}
+html body[data-dsh-eva] .eva-launch__gears {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+html body[data-dsh-eva] .eva-launch__gear {
+  padding: 4px 2px;
   text-align: center;
   font-size: 8.5px;
   font-weight: 800;
   letter-spacing: 0.12em;
-  border: 1px solid rgba(160, 102, 255, 0.32);
-  color: rgba(207, 200, 236, 0.55);
-  background: rgba(12, 7, 26, 0.6);
-  transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+  border: 1px solid rgba(160, 102, 255, 0.35);
+  color: rgba(207, 200, 236, 0.45);
+  background: rgba(8, 5, 18, 0.75);
 }
-html body[data-dsh-eva] .eva-boot__mcell.is-lit {
+html body[data-dsh-eva] .eva-launch__gear.is-on {
   border-color: var(--eva-accent);
-  color: var(--eva-accent);
-  background: color-mix(in srgb, var(--eva-accent) 16%, rgba(12, 7, 26, 0.8));
+  color: var(--eva-accent-on);
+  background: var(--eva-accent-fill);
   box-shadow: var(--eva-glow);
 }
-html body[data-dsh-eva] .eva-boot__hexcode {
-  font-size: 8.5px;
-  line-height: 1.55;
-  letter-spacing: 0.14em;
-  color: rgba(207, 200, 236, 0.72);
-  text-align: right;
+/* Bottom launch action bar */
+html body[data-dsh-eva] .eva-launch__footer {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px clamp(24px, 5vw, 76px) 14px;
+  background: rgba(7, 4, 16, 0.86);
+  border-top: 1px solid color-mix(in srgb, var(--eva-accent-2) 48%, transparent);
 }
-
-/* Center Dramatic Title Overlay (sits cleanly below the 3D A.T. Field Core) */
-html body[data-dsh-eva] .eva-boot__center {
-  position: absolute;
-  left: 50%;
-  bottom: 13vh;
-  transform: translateX(-50%);
-  z-index: 12;
+html body[data-dsh-eva] .eva-launch__pwrap {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  width: min(92vw, 760px);
-  pointer-events: none;
+  gap: 5px;
 }
-html body[data-dsh-eva] .eva-boot__ep {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.42em;
-  color: var(--eva-accent-3);
-  margin-bottom: 6px;
-}
-html body[data-dsh-eva] .eva-boot__title {
-  font-family: var(--eva-font-display);
-  font-weight: 900;
-  font-size: clamp(34px, 5.4vw, 68px);
-  line-height: 0.96;
-  letter-spacing: 0.14em;
-  color: #f6f4ff;
-  transform: scaleX(0.84);
-  text-shadow: var(--eva-title-glow);
-}
-html body[data-dsh-eva] .eva-boot__phase {
-  margin-top: 8px;
-  font-size: clamp(11px, 1.1vw, 14px);
-  font-weight: 800;
-  letter-spacing: 0.34em;
-  color: var(--eva-accent);
-  text-shadow: var(--eva-glow);
-}
-html body[data-dsh-eva] .eva-boot__sub {
-  margin-top: 5px;
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  color: rgba(215, 208, 240, 0.8);
-}
-html body[data-dsh-eva] .eva-boot__enter {
-  margin-top: 14px;
-  pointer-events: auto;
-  -webkit-appearance: none;
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 22px;
-  border: 1px solid var(--eva-accent);
-  background: color-mix(in srgb, var(--eva-accent) 18%, rgba(8, 4, 20, 0.82));
-  color: var(--eva-accent);
-  font: inherit;
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.28em;
-  cursor: pointer;
-  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-  box-shadow: var(--eva-glow);
-  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
-}
-html body[data-dsh-eva] .eva-boot__enter:hover {
-  background: var(--eva-accent-fill);
-  color: var(--eva-accent-on);
-  transform: translateY(-1px);
-}
-
-/* Bottom boot telemetry log + calibrated progress bar */
-html body[data-dsh-eva] .eva-boot__bottom {
-  position: absolute;
-  left: 26px;
-  right: 26px;
-  bottom: 18px;
-  z-index: 12;
-  display: grid;
-  grid-template-columns: 260px 1fr 220px;
-  align-items: end;
-  gap: 20px;
-  pointer-events: none;
-}
-html body[data-dsh-eva] .eva-boot__log {
-  font-size: 8.5px;
-  line-height: 1.55;
-  letter-spacing: 0.14em;
-  color: rgba(207, 200, 236, 0.72);
-}
-html body[data-dsh-eva] .eva-boot__log b {
-  color: var(--eva-accent);
-}
-html body[data-dsh-eva] .eva-boot__pmeta {
+html body[data-dsh-eva] .eva-launch__pmeta {
   display: flex;
   justify-content: space-between;
   font-size: 9.5px;
   font-weight: 800;
   letter-spacing: 0.22em;
-  color: var(--eva-ink2);
-  margin-bottom: 6px;
+  color: #cfc8ec;
 }
-html body[data-dsh-eva] .eva-boot__ptrack {
-  position: relative;
+html body[data-dsh-eva] .eva-launch__ptrack {
   height: 5px;
   background: rgba(160, 102, 255, 0.2);
   border: 1px solid color-mix(in srgb, var(--eva-accent-2) 55%, transparent);
 }
-html body[data-dsh-eva] .eva-boot__pfill {
+html body[data-dsh-eva] .eva-launch__pfill {
   height: 100%;
   background: var(--eva-grad);
   box-shadow: var(--eva-glow);
-  transition: width 0.12s linear;
+  transition: width 0.1s linear;
 }
-html body[data-dsh-eva] .eva-boot__foot {
-  text-align: right;
-  font-size: 8.5px;
-  line-height: 1.6;
-  letter-spacing: 0.2em;
-  color: rgba(207, 200, 236, 0.68);
+html body[data-dsh-eva] .eva-launch__btn {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 7px 20px;
+  border: 1.5px solid var(--eva-accent);
+  background: color-mix(in srgb, var(--eva-accent) 18%, rgba(8, 4, 20, 0.85));
+  color: var(--eva-accent);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.24em;
+  cursor: pointer;
+  white-space: nowrap;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  box-shadow: var(--eva-glow);
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
-html body[data-dsh-eva] .eva-boot__foot b {
-  color: var(--eva-accent-3);
+html body[data-dsh-eva] .eva-launch__btn:hover {
+  background: var(--eva-accent-fill);
+  color: var(--eva-accent-on);
 }
 
 /* ============ 06 · bottom MAGI operations rail ============ */
@@ -1294,54 +1101,20 @@ html body[data-dsh-eva] .eva-bar {
   font-variant-numeric: tabular-nums;
   user-select: none;
 }
-html body[data-dsh-eva] .eva-bar::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 2.5px;
-  background: var(--eva-grad);
-  opacity: 0.96;
-}
+html body[data-dsh-eva] .eva-bar::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 2.5px; background: var(--eva-grad); opacity: 0.96; }
 html body[data-dsh-eva] .eva-bar__slot {
-  -webkit-appearance: none;
-  appearance: none;
-  position: relative;
-  z-index: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 21px;
-  margin: 0;
-  padding: 0 22px 0 8px;
-  cursor: pointer;
-  color: var(--eva-accent-on);
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  font: inherit;
-  font-weight: 800;
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  transition: filter 0.14s ease;
+  -webkit-appearance: none; appearance: none; position: relative; z-index: 0;
+  display: inline-flex; align-items: center; gap: 6px; height: 21px; margin: 0; padding: 0 22px 0 8px;
+  cursor: pointer; color: var(--eva-accent-on); background: transparent; border: 0; border-radius: 0;
+  font: inherit; font-weight: 800; font-size: 10px; letter-spacing: 0.16em; transition: filter 0.14s ease;
 }
 html body[data-dsh-eva] .eva-bar__slot::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+  content: ""; position: absolute; inset: 0; z-index: -1;
   background: var(--eva-accent-fill);
   clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
 }
 html body[data-dsh-eva] .eva-bar__slot::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 16px;
-  z-index: -1;
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 16px; z-index: -1;
   background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--eva-accent-on) 30%, transparent) 0 3px, transparent 3px 6px);
   clip-path: polygon(4px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
 }
@@ -1355,85 +1128,39 @@ html body[data-dsh-eva] .eva-bar__org { color: var(--eva-ink); font-weight: 800;
 html body[data-dsh-eva] .eva-bar__sep { width: 1px; height: 12px; background: var(--eva-line-strong); }
 html body[data-dsh-eva] .eva-bar__magi { display: inline-flex; align-items: center; gap: 4px; }
 html body[data-dsh-eva] .eva-bar__cell {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 19px;
-  padding: 0 5px;
+  display: inline-flex; align-items: center; gap: 4px; height: 19px; padding: 0 5px;
   border: 1px solid color-mix(in srgb, var(--eva-accent-2) 55%, var(--eva-line-strong));
-  border-radius: 2px;
-  background: var(--eva-panel);
-  font-size: 8.5px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  color: var(--eva-ink2);
+  border-radius: 2px; background: var(--eva-panel); font-size: 8.5px; font-weight: 800; letter-spacing: 0.1em; color: var(--eva-ink2);
 }
-html body[data-dsh-eva] .eva-bar__cell-bar {
-  width: 8px;
-  height: 4px;
-  background: var(--eva-accent);
-  box-shadow: var(--eva-glow);
-  animation: eva-led 3.4s ease-in-out infinite;
-}
+html body[data-dsh-eva] .eva-bar__cell-bar { width: 8px; height: 4px; background: var(--eva-accent); box-shadow: var(--eva-glow); animation: eva-led 3.4s ease-in-out infinite; }
 html body[data-dsh-eva] .eva-bar__cell:nth-child(2) .eva-bar__cell-bar { animation-delay: 0.5s; }
 html body[data-dsh-eva] .eva-bar__cell:nth-child(3) .eva-bar__cell-bar { animation-delay: 1s; }
 html body[data-dsh-eva] .eva-bar__wave {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 19px;
-  padding: 0 6px;
+  display: inline-flex; align-items: center; gap: 5px; height: 19px; padding: 0 6px;
   border: 1px solid color-mix(in srgb, var(--eva-accent-2) 55%, var(--eva-line-strong));
-  border-radius: 2px;
-  background: var(--eva-panel);
-  overflow: hidden;
+  border-radius: 2px; background: var(--eva-panel); overflow: hidden;
 }
 html body[data-dsh-eva] .eva-bar__wave-svg { display: block; width: 54px; height: 13px; overflow: hidden; }
 html body[data-dsh-eva] .eva-bar__wave-path {
-  fill: none;
-  stroke: var(--eva-accent);
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: none; stroke: var(--eva-accent); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round;
   filter: drop-shadow(0 0 3px color-mix(in srgb, var(--eva-accent) 75%, transparent));
   animation: eva-wave-scroll 2.3s linear infinite;
 }
-html body[data-dsh-eva] .eva-bar__wave-path--sub {
-  stroke: var(--eva-accent-2);
-  stroke-width: 1.1;
-  opacity: 0.78;
-  animation: eva-wave-scroll 3.3s linear infinite reverse;
-}
+html body[data-dsh-eva] .eva-bar__wave-path--sub { stroke: var(--eva-accent-2); stroke-width: 1.1; opacity: 0.78; animation: eva-wave-scroll 3.3s linear infinite reverse; }
 html body[data-dsh-eva][data-eva-alert="on"] .eva-bar__wave-path { animation-duration: 0.72s; }
 html body[data-dsh-eva] .eva-bar__btn {
-  -webkit-appearance: none;
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 19px;
-  margin: 0;
-  padding: 0 6px;
-  cursor: pointer;
-  border: 1px solid var(--eva-line-strong);
-  border-radius: 2px;
-  background: var(--eva-panel);
-  color: var(--eva-ink2);
-  font: inherit;
-  font-size: 8.5px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
+  -webkit-appearance: none; appearance: none; display: inline-flex; align-items: center; gap: 4px;
+  height: 19px; margin: 0; padding: 0 6px; cursor: pointer;
+  border: 1px solid var(--eva-line-strong); border-radius: 2px; background: var(--eva-panel); color: var(--eva-ink2);
+  font: inherit; font-size: 8.5px; font-weight: 800; letter-spacing: 0.14em;
   transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
 }
 html body[data-dsh-eva] .eva-bar__btn:hover { border-color: var(--eva-accent); color: var(--eva-ink); background: var(--eva-panel2); }
 html body[data-dsh-eva] .eva-bar__btn[aria-pressed="true"] { border-color: color-mix(in srgb, var(--eva-accent) 82%, transparent); color: var(--eva-ink); }
 html body[data-dsh-eva] .eva-bar__btn--alert { border-color: color-mix(in srgb, var(--eva-alert) 62%, var(--eva-line-strong)); color: var(--eva-alert); }
 html body[data-dsh-eva] .eva-bar__btn--alert[aria-pressed="true"] {
-  background: var(--eva-alert);
-  border-color: var(--eva-alert);
-  color: #fff6f5;
-  box-shadow: 0 0 14px rgba(255, 38, 27, 0.72);
-  animation: eva-led 1.1s ease-in-out infinite;
+  background: var(--eva-alert); border-color: var(--eva-alert); color: #fff6f5;
+  box-shadow: 0 0 14px rgba(255, 38, 27, 0.72); animation: eva-led 1.1s ease-in-out infinite;
 }
 html body[data-dsh-eva] .eva-bar__btn:focus-visible { outline: 1.5px solid var(--eva-accent); outline-offset: 1px; }
 html body[data-dsh-eva] .eva-bar__btn-dot { width: 4px; height: 4px; border-radius: 1px; background: var(--eva-ink3); }
@@ -1446,49 +1173,52 @@ html body[data-dsh-eva] .eva-bar__active { color: var(--eva-accent); font-weight
 html body[data-dsh-eva] .eva-bar__clock { color: var(--eva-ink); font-weight: 700; letter-spacing: 0.12em; }
 html body[data-dsh-eva] .eva-bar__zone { color: var(--eva-ink3); letter-spacing: 0.1em; }
 
-/* ============ 07 · EVA-01 brand mark, Hero EVA-01 centerpiece & wordmark ============ */
-html body[data-dsh-eva] .eva-mark {
+/* ============ 07 · Pixel-Art EVA-01 Sprites (Hero, Sidebar & Launch Cage) ============ */
+html body[data-dsh-eva] .eva-pixel-svg {
   display: block;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--eva-accent) 55%, transparent));
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
 }
-html body[data-dsh-eva] .eva-mark__armor {
-  fill: color-mix(in srgb, var(--eva-accent-2) 32%, var(--eva-panel));
-  stroke: var(--eva-accent-2);
-  stroke-width: 1.4;
-  stroke-linejoin: miter;
-}
-html body[data-dsh-eva] .eva-mark__horn { fill: var(--eva-accent-2); stroke: var(--eva-accent); stroke-width: 0.9; }
-html body[data-dsh-eva] .eva-mark__eye { fill: var(--eva-accent); filter: drop-shadow(0 0 5px var(--eva-accent)); }
-html body[data-dsh-eva] .eva-mark__pylon { fill: var(--eva-accent-3); }
-html body[data-dsh-eva] .eva-mark__core { fill: var(--eva-alert); }
 html body[data-dsh-eva] .eva-hero-wrap {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
 }
-html body[data-dsh-eva] .eva-hero-crest {
-  display: block;
-  filter:
-    drop-shadow(0 0 12px color-mix(in srgb, var(--eva-accent-2) 60%, transparent))
-    drop-shadow(0 0 22px color-mix(in srgb, var(--eva-accent) 38%, transparent));
+html body[data-dsh-eva] .eva-hero-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--eva-accent-2) 60%, var(--eva-line-strong));
+  background:
+    linear-gradient(to right, color-mix(in srgb, var(--eva-accent-2) 10%, transparent) 1px, transparent 1px) 0 0 / 8px 8px,
+    linear-gradient(to bottom, color-mix(in srgb, var(--eva-accent-2) 10%, transparent) 1px, transparent 1px) 0 0 / 8px 8px,
+    radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--eva-accent-2) 22%, transparent), var(--eva-panel) 74%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--eva-accent) 24%, transparent),
+    0 6px 24px rgba(0, 0, 0, 0.28);
 }
-html body[data-dsh-eva] .eva-hero-crest__ring-outer {
-  fill: none;
-  stroke: var(--eva-accent-2);
-  stroke-width: 1.2;
-  stroke-dasharray: 8 4;
-  opacity: 0.9;
-  transform-origin: 48px 48px;
-  animation: eva-spin-cw 20s linear infinite;
+html body[data-dsh-eva] .eva-hero-frame::before,
+html body[data-dsh-eva] .eva-hero-frame::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
 }
-html body[data-dsh-eva] .eva-hero-crest__ring-mid {
-  fill: none;
-  stroke: var(--eva-accent);
-  stroke-width: 1.1;
-  opacity: 0.78;
-  transform-origin: 48px 48px;
-  animation: eva-spin-ccw 14s linear infinite;
+html body[data-dsh-eva] .eva-hero-frame::before {
+  top: -1px; left: -1px;
+  border-top: 2px solid var(--eva-accent);
+  border-left: 2px solid var(--eva-accent);
+}
+html body[data-dsh-eva] .eva-hero-frame::after {
+  right: -1px; bottom: -1px;
+  border-right: 2px solid var(--eva-accent);
+  border-bottom: 2px solid var(--eva-accent);
+}
+html body[data-dsh-eva][data-ds-dark-theme] .eva-hero-frame .eva-pixel-svg {
+  filter: drop-shadow(0 0 10px rgba(82, 255, 59, 0.28)) drop-shadow(0 0 18px rgba(160, 102, 255, 0.35));
 }
 html body[data-dsh-eva] .eva-hero-tag {
   display: inline-flex;
@@ -1496,11 +1226,11 @@ html body[data-dsh-eva] .eva-hero-tag {
   gap: 6px;
   padding: 3px 12px;
   border: 1px solid color-mix(in srgb, var(--eva-accent) 68%, var(--eva-accent-2));
-  background: color-mix(in srgb, var(--eva-accent-2) 26%, var(--eva-panel));
+  background: color-mix(in srgb, var(--eva-accent-2) 22%, var(--eva-panel));
   font-family: var(--eva-font-mono);
   font-size: 9px;
   font-weight: 800;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.22em;
   color: var(--eva-accent);
   text-shadow: var(--eva-glow);
   clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
@@ -1508,36 +1238,15 @@ html body[data-dsh-eva] .eva-hero-tag {
 }
 html body[data-dsh-eva] .eva-wordmark { display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.15; }
 html body[data-dsh-eva] .eva-wordmark__main {
-  font-family: var(--eva-font-mono);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  color: var(--eva-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-family: var(--eva-font-mono); font-size: 11px; font-weight: 800; letter-spacing: 0.16em; color: var(--eva-ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 html body[data-dsh-eva] .eva-wordmark__sub {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-family: var(--eva-font-mono);
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: var(--eva-accent);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--eva-font-mono); font-size: 8px; font-weight: 700; letter-spacing: 0.18em; color: var(--eva-accent);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-html body[data-dsh-eva] .eva-wordmark__sub::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  flex: none;
-  background: var(--eva-accent);
-  box-shadow: var(--eva-glow);
-}
+html body[data-dsh-eva] .eva-wordmark__sub::before { content: ""; width: 5px; height: 5px; flex: none; background: var(--eva-accent); box-shadow: var(--eva-glow); }
 
 /* ============ 08 · keyframes & responsive ============ */
 @keyframes eva-sweep { 0% { transform: translateY(-26vh); } 100% { transform: translateY(112vh); } }
@@ -1545,24 +1254,22 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
 @keyframes eva-pulse { 0% { filter: brightness(1.6); } 100% { filter: brightness(1); } }
 @keyframes eva-led { 0%, 100% { opacity: 1; } 50% { opacity: 0.32; } }
 @keyframes eva-alert-vignette { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.36; } }
-@keyframes eva-spin-cw { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-@keyframes eva-spin-ccw { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
 @keyframes eva-wave-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-36px); } }
-@keyframes eva-shutter-top { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-102%); opacity: 0.2; } }
-@keyframes eva-shutter-bot { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(102%); opacity: 0.2; } }
-@keyframes eva-wing-in { 0% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes eva-eq { 0% { height: 22%; } 100% { height: 96%; } }
+@keyframes eva-tape-scroll { 0% { background-position: 0 0; } 100% { background-position: 65px 0; } }
+@keyframes eva-cage-scan { 0%, 100% { top: 8%; opacity: 0.85; } 50% { top: 90%; opacity: 1; } }
 
 @media (max-width: 1120px) {
   html body[data-dsh-eva] .eva-bar__wave { display: none; }
-  html body[data-dsh-eva] .eva-boot__wing { display: none; }
 }
 @media (max-width: 960px) {
   html body[data-dsh-eva] .eva-bar__magi,
   html body[data-dsh-eva] .eva-hud__telemetry { display: none; }
-  html body[data-dsh-eva] .eva-boot__bottom { grid-template-columns: 1fr; }
-  html body[data-dsh-eva] .eva-boot__log,
-  html body[data-dsh-eva] .eva-boot__foot { display: none; }
+  html body[data-dsh-eva] .eva-launch__grid { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  html body[data-dsh-eva] .eva-launch__left { align-items: center; }
+  html body[data-dsh-eva] .eva-launch__title,
+  html body[data-dsh-eva] .eva-launch__sub,
+  html body[data-dsh-eva] .eva-launch__ep-jp { transform-origin: center center; }
+  html body[data-dsh-eva] .eva-launch__cage { display: none; }
 }
 @media (max-width: 820px) {
   html body[data-dsh-eva] .eva-hud__ruler,
@@ -1570,7 +1277,6 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
   html body[data-dsh-eva] .eva-hud__top-ticks { display: none; }
   html body[data-dsh-eva] .eva-bar__meter--active { display: none; }
   html body[data-dsh-eva] [data-composer-card]::after { display: none; }
-  html body[data-dsh-eva] .eva-boot__stats { display: none; }
 }
 @media (max-width: 620px) {
   html body[data-dsh-eva] .eva-bar { gap: 6px; padding: 2px 8px 0; }
@@ -1583,19 +1289,110 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
   html body[data-dsh-eva] .eva-hud__sweep,
   html body[data-dsh-eva] .eva-bar__wave-path,
   html body[data-dsh-eva] .eva-bar__wave-path--sub,
-  html body[data-dsh-eva] .eva-hero-crest__ring-outer,
-  html body[data-dsh-eva] .eva-hero-crest__ring-mid,
   html body[data-dsh-eva] .eva-hud__vignette,
   html body[data-dsh-eva] .eva-bar__cell-bar,
   html body[data-dsh-eva] .eva-bar__btn--alert,
-  html body[data-dsh-eva] .eva-boot__eq span { animation: none; }
-  html body[data-dsh-eva] .eva-boot__shutter { display: none; }
+  html body[data-dsh-eva] .eva-launch__tape,
+  html body[data-dsh-eva] .eva-launch__laser { animation: none; }
   html body[data-dsh-eva] [data-composer-card] { transition: none; }
 }
 `
 
     /* ------------------------------------------------------------------ *
-     * Shared state & RGB palette table for 60fps 3D Canvas engines.
+     * Hand-crafted 32x32 symmetric Pixel-Art EVA-01 Bust Sprite.
+     * Run-length merged into crisp SVG <rect> runs (shape-rendering: crispEdges).
+     * ------------------------------------------------------------------ */
+    const PIXEL_PAL = {
+      k: '#0a0712', // obsidian outline
+      d: '#261350', // dark shadow purple
+      p: '#5a2eb2', // royal EVA-01 purple
+      l: '#8e60ec', // highlight lavender
+      h: '#c6acff', // bright specular bevel
+      g: '#36e42a', // neon fluorescent green
+      G: '#a8ff88', // bright neon green highlight
+      o: '#ff8816', // caution orange
+      O: '#ffc656', // bright amber highlight
+      m: '#201d30', // dark gunmetal
+      M: '#4a4466', // mid gunmetal
+      w: '#f2f0fc', // crisp white stripe
+      y: '#f8ffa0', // glowing eye core
+      e: '#54ff40', // glowing eye green edge
+      r: '#ff2444', // crimson forehead sensor
+    }
+
+    const PIXEL_HALF = [
+      '...............k',
+      '..............kl',
+      '..............kp',
+      '...kkk........kp',
+      '..khlpk......kdp',
+      '..klppk......kdp',
+      '..klppk.....kdpG',
+      '..kwpdk.....kdpG',
+      '..kmpdk....kllpG',
+      '..kOpdk...klppdG',
+      '..kopdk..klppdgr',
+      '..kmpdk..klpggkk',
+      '..kGpdk.kllpkkkk',
+      '..kgpdk.klpkGeyk',
+      '..kmpdk.kdpkkGyk',
+      '..kppdk.kdpkkkpM',
+      '..kppdk.kdpdpppp',
+      '..kppdk..kdpgplp',
+      '..kppdk..kdpkppp',
+      '...kpdk...kdkgmm',
+      '...kddk...kdkmMM',
+      '...kmmk....kkggg',
+      '..kkddkk...kdppl',
+      '.kllppddk...kdpp',
+      '.klppppddkk..kdd',
+      'kllpppdppddkkmmm',
+      'klppggdpppddmkmm',
+      'kppgGGdpppddkoOO',
+      'kdpdggdpppddkgGG',
+      'kddpdddpppddkllp',
+      '.kkddddpppddkdpp',
+      '...kkkkkkkkkkkkk',
+    ]
+
+    // Precompute run-length merged SVG rects once at module load
+    const PIXEL_RECTS = (() => {
+      const rects = []
+      for (let y = 0; y < PIXEL_HALF.length; y++) {
+        const left = PIXEL_HALF[y]
+        const row = left + left.split('').reverse().join('')
+        let x = 0
+        while (x < row.length) {
+          const ch = row[x]
+          if (ch === '.') { x++; continue }
+          let w = 1
+          while (x + w < row.length && row[x + w] === ch) w++
+          rects.push({ x, y, w, fill: PIXEL_PAL[ch] })
+          x += w
+        }
+      }
+      return rects
+    })()
+
+    function PixelEva01(props) {
+      const size = props.size || 96
+      const children = useMemo(() => PIXEL_RECTS.map((r, i) =>
+        h('rect', { key: i, x: r.x, y: r.y, width: r.w, height: 1, fill: r.fill })
+      ), [])
+      return h('svg', {
+        className: props.className ? 'eva-pixel-svg ' + props.className : 'eva-pixel-svg',
+        width: size,
+        height: size,
+        style: { width: size + 'px', height: size + 'px' },
+        viewBox: '0 0 32 32',
+        shapeRendering: 'crispEdges',
+        'aria-hidden': true,
+        focusable: false,
+      }, children)
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Shared state & RGB palette table for Canvas engines.
      * ------------------------------------------------------------------ */
     const VARIANTS = [
       {
@@ -1604,9 +1401,9 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
         pattern: 'EVA-01 // TEST TYPE',
         source: '初号機 · 起動',
         sub: '汎用人型決戦対話端末・初号機起動',
-        c1: [82, 255, 59],     // Neon fluorescent green
-        c2: [160, 102, 255],   // Royal EVA-01 purple
-        c3: [255, 140, 26],    // Shoulder pylon orange
+        c1: [82, 255, 59],
+        c2: [160, 102, 255],
+        c3: [255, 140, 26],
       },
       {
         id: 'eoe',
@@ -1642,7 +1439,7 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
 
     const STORAGE_KEY = 'dsh-eva-ui/variant-v2'
     const CRT_KEY = 'dsh-eva-ui/crt'
-    const INTRO_KEY = 'dsh-eva-ui/intro-v3'
+    const INTRO_KEY = 'dsh-eva-ui/intro-v4'
     const VARIANT_EVENT = 'dsh-eva-ui:variant'
     const CRT_EVENT = 'dsh-eva-ui:crt'
     const ALERT_EVENT = 'dsh-eva-ui:alert'
@@ -1699,9 +1496,7 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
       window.dispatchEvent(new CustomEvent(ALERT_EVENT, { detail: alertActive }))
     }
 
-    function triggerTitleCard() {
-      window.dispatchEvent(new CustomEvent(CARD_EVENT))
-    }
+    function triggerTitleCard() { window.dispatchEvent(new CustomEvent(CARD_EVENT)) }
 
     function useVariant() {
       const [variant, setVariant] = useState(readVariant)
@@ -1765,39 +1560,24 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
     }
 
     /* ------------------------------------------------------------------ *
-     * 3D Projection Math helpers for Canvas engines.
+     * 100% Original Evangelion Central Dogma Launch Screen (EvaLaunchStage)
+     * - 60fps Canvas: pulsing Central Dogma Hex Honeycomb Field +
+     *   real-time Dual-Channel Entry Plug Synchro Oscilloscope Waveform.
+     * - Left: Gainax Title Card + Authentic MAGI Triangular Voting Blocks.
+     * - Right: Scanned 192px Pixel-Art EVA-01 Launch Cage + 05:00.00 Readout.
      * ------------------------------------------------------------------ */
-    function project3D(x, y, z, cx, cy, fov) {
-      const scale = fov / (fov + z)
-      return { x: cx + x * scale, y: cy + y * scale, s: scale }
-    }
-
-    function rot3D(x, y, z, rx, ry, rz) {
-      let y1 = y * Math.cos(rx) - z * Math.sin(rx)
-      let z1 = y * Math.sin(rx) + z * Math.cos(rx)
-      let x2 = x * Math.cos(ry) + z1 * Math.sin(ry)
-      let z2 = -x * Math.sin(ry) + z1 * Math.cos(ry)
-      let x3 = x2 * Math.cos(rz) - y1 * Math.sin(rz)
-      let y3 = x2 * Math.sin(rz) + y1 * Math.cos(rz)
-      return { x: x3, y: y3, z: z2 }
-    }
-
-    /* ------------------------------------------------------------------ *
-     * Cinematic 60fps 3D Canvas Launch Sequence (EvaBootStage).
-     * ------------------------------------------------------------------ */
-    const BOOT_PHASES = [
-      { at: 0, label: '[ 01 / 04 ] ENTRY PLUG INSERTION', en: 'LCL FILLING · NEURAL LINK', zh: '插入栓注入 · 神经接续初始化中' },
-      { at: 28, label: '[ 02 / 04 ] MAGI TRI-CORE VOTE', en: 'MAGI CONSENSUS 3 / 3', zh: 'MELCHIOR · BALTHASAR · CASPER 全票通过' },
-      { at: 58, label: '[ 03 / 04 ] A.T. FIELD CALIBRATION', en: 'SYNCHRO RATIO 400%', zh: 'A.T.立场中和 · 初号机同步率临界突破' },
-      { at: 82, label: '[ 04 / 04 ] LAUNCH READY', en: 'EVANGELION UNIT-01 ONLINE', zh: '汎用人型決戦対話端末 · 初号機起動完了' },
+    const LAUNCH_STAGES = [
+      { at: 0, text: 'STAGE 01 // ENTRY PLUG INSERTION & LCL FLOOD' },
+      { at: 26, text: 'STAGE 02 // MAGI TRI-CORE CONSENSUS VOTING' },
+      { at: 54, text: 'STAGE 03 // A.T. FIELD CALIBRATION · SYNCHRO LOCK' },
+      { at: 80, text: 'STAGE 04 // EVANGELION UNIT-01 LAUNCH READY' },
     ]
 
-    function EvaBootStage(props) {
+    function EvaLaunchStage(props) {
       const { variant, alert, onDone } = props
       const canvasRef = useRef(null)
       const [pct, setPct] = useState(0)
       const [exiting, setExiting] = useState(false)
-      const [hexTick, setHexTick] = useState(0)
       const exitRef = useRef(false)
       const reduced = prefersReducedMotion()
       const info = getVariantInfo(variant)
@@ -1806,26 +1586,23 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
         if (exitRef.current) return
         exitRef.current = true
         setExiting(true)
-        window.setTimeout(() => onDone(), 540)
+        window.setTimeout(() => onDone(), 500)
       }, [onDone])
 
-      // Progress timeline (6.4s total, or 2.2s in reduced-motion)
       useEffect(() => {
-        const duration = reduced ? 2200 : 6400
+        const duration = reduced ? 2200 : 6200
         const start = Date.now()
         const timer = window.setInterval(() => {
           const p = Math.min(100, Math.round(((Date.now() - start) / duration) * 100))
           setPct(p)
-          setHexTick(t => t + 1)
           if (p >= 100) {
             window.clearInterval(timer)
             finish()
           }
-        }, 70)
+        }, 65)
         return () => window.clearInterval(timer)
       }, [reduced, finish])
 
-      // Keyboard: Enter / Space / Esc enters immediately
       useEffect(() => {
         const onKey = (ev) => {
           if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') {
@@ -1837,7 +1614,7 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
         return () => window.removeEventListener('keydown', onKey)
       }, [finish])
 
-      // 60fps 3D Canvas renderer: Fibonacci S2 neural sphere + 3D A.T. Field octagons + 360° dial + LCL particles
+      // 60fps Original Evangelion Canvas: Honeycomb Wave Field + Dual-Channel Synchro Oscilloscope
       useEffect(() => {
         const canvas = canvasRef.current
         if (!canvas || typeof canvas.getContext !== 'function') return undefined
@@ -1847,33 +1624,7 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
         let raf = 0
         let w = 0
         let hh = 0
-        let mx = 0
-        let my = 0
         const start = performance.now()
-
-        // Generate 58 Fibonacci sphere nodes for the 3D S2 Core / MAGI neural lattice
-        const nodes = []
-        const N = 58
-        const golden = Math.PI * (3 - Math.sqrt(5))
-        for (let i = 0; i < N; i++) {
-          const y = 1 - (i / (N - 1)) * 2
-          const r = Math.sqrt(Math.max(0, 1 - y * y))
-          const theta = golden * i
-          nodes.push({ x: Math.cos(theta) * r, y, z: Math.sin(theta) * r })
-        }
-
-        // Generate 85 floating 3D LCL bio-luminescent particles
-        const particles = []
-        for (let i = 0; i < 85; i++) {
-          particles.push({
-            x: (Math.random() - 0.5) * 2,
-            y: (Math.random() - 0.5) * 2,
-            z: Math.random(),
-            vy: 0.0005 + Math.random() * 0.0014,
-            size: 1 + Math.random() * 2.2,
-            kind: i % 3,
-          })
-        }
 
         function resize() {
           const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -1886,11 +1637,17 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
         resize()
         window.addEventListener('resize', resize)
 
-        const onMove = (ev) => {
-          mx = ((ev.clientX / (w || 1)) - 0.5) * 2
-          my = ((ev.clientY / (hh || 1)) - 0.5) * 2
+        function drawHex(cx, cy, r) {
+          ctx.beginPath()
+          for (let i = 0; i < 6; i++) {
+            const a = (Math.PI / 3) * i - Math.PI / 6
+            const x = cx + Math.cos(a) * r
+            const y = cy + Math.sin(a) * r
+            if (i === 0) ctx.moveTo(x, y)
+            else ctx.lineTo(x, y)
+          }
+          ctx.closePath()
         }
-        window.addEventListener('mousemove', onMove, { passive: true })
 
         function draw(now) {
           const t = (now - start) * 0.001
@@ -1901,145 +1658,72 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
 
           ctx.clearRect(0, 0, w, hh)
 
-          // Deep Central Dogma radial backdrop
-          const cx = w * 0.5 + mx * 16
-          const cy = hh * 0.42 + my * 10
-          const baseR = Math.min(w, hh) * 0.23
-
-          const bgGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, hh) * 0.65)
-          bgGrad.addColorStop(0, rgb(c2, 0.24))
-          bgGrad.addColorStop(0.4, rgb(c1, 0.06))
-          bgGrad.addColorStop(1, 'rgba(4,2,10,0.98)')
-          ctx.fillStyle = bgGrad
+          // Deep Central Dogma background gradient
+          const bg = ctx.createLinearGradient(0, 0, w, hh)
+          bg.addColorStop(0, '#070412')
+          bg.addColorStop(0.55, '#0c061d')
+          bg.addColorStop(1, '#05020a')
+          ctx.fillStyle = bg
           ctx.fillRect(0, 0, w, hh)
 
-          // Perspective grid lines
-          ctx.strokeStyle = rgb(c2, 0.08)
-          ctx.lineWidth = 1
-          const step = 48
-          for (let gx = (w * 0.5) % step; gx < w; gx += step) {
-            ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, hh); ctx.stroke()
-          }
-          for (let gy = (hh * 0.5) % step; gy < hh; gy += step) {
-            ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke()
-          }
+          // Pulsing Central Dogma Hexagonal Honeycomb Field (expanding wave ripples)
+          const hexR = 34
+          const hexW = Math.sqrt(3) * hexR
+          const hexH = 1.5 * hexR
+          const waveCx = w * 0.72
+          const waveCy = hh * 0.48
 
-          // Floating 3D LCL particles
-          for (let i = 0; i < particles.length; i++) {
-            const p = particles[i]
-            p.y -= p.vy
-            if (p.y < -1.1) p.y = 1.1
-            const px = w * 0.5 + (p.x * w * 0.55) + mx * (1 - p.z) * 24
-            const py = hh * 0.5 + (p.y * hh * 0.55) + my * (1 - p.z) * 18
-            const col = p.kind === 0 ? c1 : (p.kind === 1 ? c2 : c3)
-            ctx.fillStyle = rgb(col, 0.25 + (1 - p.z) * 0.5)
-            ctx.beginPath()
-            ctx.arc(px, py, p.size * (0.6 + (1 - p.z) * 0.7), 0, Math.PI * 2)
-            ctx.fill()
-          }
-
-          // Curved helmet / Entry Plug visor horizon arcs
-          ctx.strokeStyle = rgb(c2, 0.22)
-          ctx.lineWidth = 1.2
-          ctx.beginPath(); ctx.arc(cx, cy, baseR * 1.95, -0.58, 0.58); ctx.stroke()
-          ctx.beginPath(); ctx.arc(cx, cy, baseR * 1.95, Math.PI - 0.58, Math.PI + 0.58); ctx.stroke()
-
-          // Outer 360° calibrated precision targeting dial
-          const dialR = baseR * 1.22
-          ctx.strokeStyle = rgb(c1, 0.42)
-          ctx.lineWidth = 1.2
-          ctx.beginPath(); ctx.arc(cx, cy, dialR, 0, Math.PI * 2); ctx.stroke()
-
-          // Rotating radar sweep sector
-          const sweepA = t * 0.9
-          const sweepGrad = ctx.createRadialGradient(cx, cy, dialR * 0.3, cx, cy, dialR)
-          sweepGrad.addColorStop(0, rgb(c1, 0))
-          sweepGrad.addColorStop(1, rgb(c1, 0.2))
-          ctx.fillStyle = sweepGrad
-          ctx.beginPath()
-          ctx.moveTo(cx, cy)
-          ctx.arc(cx, cy, dialR, sweepA, sweepA + 0.65)
-          ctx.closePath()
-          ctx.fill()
-
-          // Degree ticks around dial
-          for (let i = 0; i < 72; i++) {
-            const a = (i / 72) * Math.PI * 2 + t * 0.08
-            const major = i % 6 === 0
-            const r0 = dialR - (major ? 10 : 5)
-            ctx.strokeStyle = major ? rgb(c3, 0.85) : rgb(c1, 0.38)
-            ctx.lineWidth = major ? 1.5 : 1
-            ctx.beginPath()
-            ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0)
-            ctx.lineTo(cx + Math.cos(a) * dialR, cy + Math.sin(a) * dialR)
-            ctx.stroke()
-          }
-
-          // Two tilted 3D octagonal A.T. Field rings
-          for (let ring = 0; ring < 2; ring++) {
-            const rr = baseR * (ring === 0 ? 1.06 : 0.88)
-            const rx = (ring === 0 ? 0.52 : -0.46) + my * 0.18
-            const ry = t * (ring === 0 ? 0.45 : -0.62) + mx * 0.25
-            const rz = t * (ring === 0 ? 0.22 : -0.3)
-            ctx.strokeStyle = ring === 0 ? rgb(c2, 0.82) : rgb(c1, 0.86)
-            ctx.lineWidth = ring === 0 ? 1.8 : 1.5
-            ctx.beginPath()
-            for (let k = 0; k <= 8; k++) {
-              const ang = (k / 8) * Math.PI * 2
-              const pt = rot3D(Math.cos(ang) * rr, Math.sin(ang) * rr, 0, rx, ry, rz)
-              const pr = project3D(pt.x, pt.y, pt.z, cx, cy, 540)
-              if (k === 0) ctx.moveTo(pr.x, pr.y)
-              else ctx.lineTo(pr.x, pr.y)
-            }
-            ctx.stroke()
-          }
-
-          // 3D Fibonacci S2 Core / MAGI Neural Lattice
-          const sphereR = baseR * 0.56
-          const projNodes = []
-          for (let i = 0; i < nodes.length; i++) {
-            const n = nodes[i]
-            const pulse = 1 + Math.sin(t * 2.4 + i * 0.35) * 0.05
-            const pt = rot3D(n.x * sphereR * pulse, n.y * sphereR * pulse, n.z * sphereR * pulse, 0.35 + my * 0.25, t * 0.55 + mx * 0.3, t * 0.18)
-            projNodes.push({ ...project3D(pt.x, pt.y, pt.z, cx, cy, 520), z: pt.z })
-          }
-
-          // Synaptic connections between nearby 3D nodes
-          ctx.lineWidth = 0.8
-          for (let i = 0; i < projNodes.length; i++) {
-            const a = projNodes[i]
-            for (let j = i + 1; j < projNodes.length; j++) {
-              const b = projNodes[j]
-              const dx = a.x - b.x
-              const dy = a.y - b.y
-              const dist = dx * dx + dy * dy
-              if (dist < sphereR * sphereR * 0.34) {
-                const alpha = (1 - dist / (sphereR * sphereR * 0.34)) * 0.42
-                ctx.strokeStyle = (i + j) % 3 === 0 ? rgb(c2, alpha) : rgb(c1, alpha)
-                ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke()
+          for (let row = -1; row < hh / hexH + 2; row++) {
+            for (let col = -1; col < w / hexW + 2; col++) {
+              const cx = col * hexW + (row % 2 ? hexW * 0.5 : 0)
+              const cy = row * hexH
+              const dist = Math.hypot(cx - waveCx, cy - waveCy)
+              const wave = Math.sin(dist * 0.014 - t * 3.1)
+              const active = wave > 0.72
+              drawHex(cx, cy, hexR - 2)
+              if (active) {
+                const intensity = (wave - 0.72) / 0.28
+                ctx.fillStyle = rgb(c2, 0.06 + intensity * 0.14)
+                ctx.fill()
+                ctx.strokeStyle = rgb(c1, 0.22 + intensity * 0.45)
+                ctx.lineWidth = 1.2
+                ctx.stroke()
+              } else {
+                ctx.strokeStyle = rgb(c2, 0.1)
+                ctx.lineWidth = 0.8
+                ctx.stroke()
               }
             }
           }
 
-          // Glowing lattice nodes
-          for (let i = 0; i < projNodes.length; i++) {
-            const p = projNodes[i]
-            ctx.fillStyle = i % 4 === 0 ? rgb(c3, 0.9) : rgb(c1, 0.85)
-            ctx.beginPath()
-            ctx.arc(p.x, p.y, Math.max(1.2, 2.2 * p.s), 0, Math.PI * 2)
-            ctx.fill()
-          }
-
-          // Radiant S2 Energy Core at center
-          const coreGlow = ctx.createRadialGradient(cx, cy, 2, cx, cy, sphereR * 0.55)
-          coreGlow.addColorStop(0, 'rgba(255,255,255,0.95)')
-          coreGlow.addColorStop(0.28, rgb(c1, 0.72))
-          coreGlow.addColorStop(0.65, rgb(c2, 0.28))
-          coreGlow.addColorStop(1, 'rgba(0,0,0,0)')
-          ctx.fillStyle = coreGlow
+          // Dual-Channel Entry Plug Synchro Oscilloscope Waveform across background
+          const baseY = hh * 0.76
+          ctx.lineWidth = 1.6
+          // Channel A (Neon Green / Primary)
+          ctx.strokeStyle = rgb(c1, 0.42)
           ctx.beginPath()
-          ctx.arc(cx, cy, sphereR * 0.55, 0, Math.PI * 2)
-          ctx.fill()
+          for (let x = 0; x <= w; x += 6) {
+            const y = baseY
+              + Math.sin(x * 0.018 + t * 5.2) * 18
+              + Math.sin(x * 0.047 - t * 8.4) * 9
+              + Math.cos(x * 0.008 + t * 2.1) * 12
+            if (x === 0) ctx.moveTo(x, y)
+            else ctx.lineTo(x, y)
+          }
+          ctx.stroke()
+
+          // Channel B (Caution Orange / Secondary harmonic)
+          ctx.strokeStyle = rgb(c3, 0.3)
+          ctx.lineWidth = 1.2
+          ctx.beginPath()
+          for (let x = 0; x <= w; x += 6) {
+            const y = baseY
+              + Math.sin(x * 0.018 + t * 4.6 + 1.1) * 15
+              + Math.cos(x * 0.039 + t * 6.8) * 10
+            if (x === 0) ctx.moveTo(x, y)
+            else ctx.lineTo(x, y)
+          }
+          ctx.stroke()
 
           if (!reduced) raf = window.requestAnimationFrame(draw)
         }
@@ -2048,167 +1732,84 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
         return () => {
           window.cancelAnimationFrame(raf)
           window.removeEventListener('resize', resize)
-          window.removeEventListener('mousemove', onMove)
         }
       }, [variant, alert, reduced])
 
-      let phase = BOOT_PHASES[0]
-      for (let i = 0; i < BOOT_PHASES.length; i++) {
-        if (pct >= BOOT_PHASES[i].at) phase = BOOT_PHASES[i]
+      let stageText = LAUNCH_STAGES[0].text
+      for (let i = 0; i < LAUNCH_STAGES.length; i++) {
+        if (pct >= LAUNCH_STAGES[i].at) stageText = LAUNCH_STAGES[i].text
       }
-      const litCells = Math.min(6, Math.floor((pct / 100) * 7))
       const syncVal = (pct * 4).toFixed(1)
-      const hexA = ((0x01FA + hexTick * 17) & 0xFFFF).toString(16).toUpperCase().padStart(4, '0')
-      const hexB = ((0x3C0E + hexTick * 31) & 0xFFFF).toString(16).toUpperCase().padStart(4, '0')
+      const gearIdx = pct >= 80 ? 3 : pct >= 50 ? 2 : pct >= 22 ? 1 : 0
 
       return h('div', {
-        className: exiting ? 'eva-boot is-exiting' : 'eva-boot',
+        className: exiting ? 'eva-launch is-exiting' : 'eva-launch',
         role: 'dialog',
-        'aria-label': 'EVA-01 Entry Plug launch sequence',
+        'aria-label': 'EVA-01 Central Dogma launch sequence',
         onClick: finish,
       },
-      h('canvas', { className: 'eva-boot__canvas', ref: canvasRef, 'aria-hidden': true }),
-      h('div', { className: 'eva-boot__shutter eva-boot__shutter--top', 'aria-hidden': true }),
-      h('div', { className: 'eva-boot__shutter eva-boot__shutter--bot', 'aria-hidden': true }),
-      h('div', { className: 'eva-boot__hazard-top', 'aria-hidden': true }),
-      h('div', { className: 'eva-boot__hazard-bot', 'aria-hidden': true }),
+      h('canvas', { className: 'eva-launch__canvas', ref: canvasRef, 'aria-hidden': true }),
+      h('div', { className: 'eva-launch__tape', 'aria-hidden': true }),
 
-      /* Top Telemetry Header */
-      h('header', { className: 'eva-boot__top' },
-        h('div', { className: 'eva-boot__brand' },
-          h('b', null, 'NERV // CENTRAL DOGMA'),
-          h('span', null, info.pattern + ' · TOKYO-3')),
-        h('div', { className: 'eva-boot__stats' },
-          h('span', { className: 'eva-boot__stat' }, h('b', null, 'SYNC'), h('i', null, syncVal + '%')),
-          h('span', { className: 'eva-boot__stat' }, h('b', null, 'LCL'), h('i', null, Math.min(100, pct + 12) + '%')),
-          h('span', { className: 'eva-boot__stat' }, h('b', null, 'MAGI'), h('i', null, pct >= 30 ? '3/3 OK' : 'VOTING')),
-          h('button', {
-            type: 'button',
-            className: 'eva-boot__skip',
-            onClick: (e) => { e.stopPropagation(); finish() },
-          }, 'SKIP'))),
+      h('div', { className: 'eva-launch__grid' },
+        /* Left: Gainax Title Card + Authentic MAGI Triangular Consensus */
+        h('section', { className: 'eva-launch__left' },
+          h('div', { className: 'eva-launch__org' }, '特務機関 NERV // 第参新東京市 · CENTRAL DOGMA'),
+          h('div', { className: 'eva-launch__ep' },
+            h('span', { className: 'eva-launch__ep-jp' }, '第壱話'),
+            h('span', { className: 'eva-launch__ep-en' }, 'EPISODE:01 // ' + info.label)),
+          h('div', { className: 'eva-launch__rule' }),
+          h('div', { className: 'eva-launch__title' },
+            h('span', null, 'DEEPSEEK'),
+            h('span', null, 'HARNESS')),
+          h('div', { className: 'eva-launch__sub' }, info.sub),
+          /* MAGI Triangular Tri-Core Voting Diagram */
+          h('div', { className: 'eva-magi-tri', 'aria-label': 'MAGI tri-core consensus' },
+            h('div', { className: pct >= 26 ? 'eva-magi-node eva-magi-node--top is-ok' : 'eva-magi-node eva-magi-node--top' },
+              h('span', { className: 'eva-magi-node__name' }, 'MELCHIOR · 1'),
+              h('span', { className: 'eva-magi-node__state' }, pct >= 26 ? 'ACCEPT' : 'CHECKING')),
+            h('div', { className: pct >= 42 ? 'eva-magi-node is-ok' : 'eva-magi-node' },
+              h('span', { className: 'eva-magi-node__name' }, 'BALTHASAR · 2'),
+              h('span', { className: 'eva-magi-node__state' }, pct >= 42 ? 'ACCEPT' : 'CHECKING')),
+            h('div', { className: pct >= 58 ? 'eva-magi-node is-ok' : 'eva-magi-node' },
+              h('span', { className: 'eva-magi-node__name' }, 'CASPER · 3'),
+              h('span', { className: 'eva-magi-node__state' }, pct >= 58 ? 'ACCEPT' : 'CHECKING')))),
 
-      /* Left 3D Perspective Wing: Entry Plug Telemetry */
-      h('aside', { className: 'eva-boot__wing eva-boot__wing--left', 'aria-hidden': true },
-        h('div', { className: 'eva-boot__wing-head' },
-          h('span', null, 'UNIT-01 TELEMETRY'),
-          h('span', null, 'PLUG-01')),
-        h('div', { className: 'eva-boot__tel-row' },
-          h('div', { className: 'eva-boot__tel-meta' }, h('span', null, 'LCL PRESSURE'), h('i', null, Math.min(100, pct + 14) + '%')),
-          h('div', { className: 'eva-boot__tel-track' }, h('div', { className: 'eva-boot__tel-fill', style: { width: Math.min(100, pct + 14) + '%' } }))),
-        h('div', { className: 'eva-boot__tel-row' },
-          h('div', { className: 'eva-boot__tel-meta' }, h('span', null, 'SYNCHRO RATIO'), h('i', null, syncVal + '%')),
-          h('div', { className: 'eva-boot__tel-track' }, h('div', { className: 'eva-boot__tel-fill', style: { width: pct + '%' } }))),
-        h('div', { className: 'eva-boot__tel-row' },
-          h('div', { className: 'eva-boot__tel-meta' }, h('span', null, 'S2 CORE OUTPUT'), h('i', null, (pct * 0.042).toFixed(2) + ' GW')),
-          h('div', { className: 'eva-boot__tel-track' }, h('div', { className: 'eva-boot__tel-fill', style: { width: Math.min(100, pct + 6) + '%' } }))),
-        h('div', { className: 'eva-boot__eq' },
-          Array.from({ length: 12 }, (_, idx) => h('span', { key: idx })))),
+        /* Right: Scanned 192px Pixel-Art EVA-01 Launch Cage */
+        h('aside', { className: 'eva-launch__cage' },
+          h('div', { className: 'eva-launch__sprite-stage' },
+            h(PixelEva01, { size: 176 }),
+            h('div', { className: 'eva-launch__laser', 'aria-hidden': true })),
+          h('div', { className: 'eva-launch__readout' },
+            h('div', { className: 'eva-launch__metric' },
+              h('div', { className: 'eva-launch__metric-k' }, 'SYNCHRO RATIO'),
+              h('div', { className: 'eva-launch__metric-v' }, syncVal + '%')),
+            h('div', { className: 'eva-launch__metric' },
+              h('div', { className: 'eva-launch__metric-k' }, 'ACTIVE TIME'),
+              h('div', { className: 'eva-launch__metric-v eva-launch__metric-v--amber' }, '05:00.00'))),
+          h('div', { className: 'eva-launch__gears', 'aria-hidden': true },
+            ['STOP', 'SLOW', 'NORMAL', 'RACING'].map((g, idx) =>
+              h('span', { key: g, className: idx === gearIdx ? 'eva-launch__gear is-on' : 'eva-launch__gear' }, g))))),
 
-      /* Right 3D Perspective Wing: MAGI Consensus Matrix */
-      h('aside', { className: 'eva-boot__wing eva-boot__wing--right', 'aria-hidden': true },
-        h('div', { className: 'eva-boot__wing-head' },
-          h('span', null, 'MAGI CONSENSUS'),
-          h('span', null, 'TRI-CORE')),
-        h('div', { className: 'eva-boot__matrix' },
-          ['MEL-1', 'BAL-2', 'CAS-3', 'A.T.F', 'LCL', 'S2'].map((name, idx) =>
-            h('div', {
-              key: name,
-              className: idx < litCells ? 'eva-boot__mcell is-lit' : 'eva-boot__mcell',
-            }, name))),
-        h('div', { className: 'eva-boot__hexcode' },
-          '0x' + hexA + ' · PATTERN GREEN',
-          h('br'),
-          '0x' + hexB + ' · NODES 58/58')),
-
-      /* Center Dramatic Title & Launch Trigger */
-      h('main', { className: 'eva-boot__center' },
-        h('div', { className: 'eva-boot__ep' }, '第壱話 // EPISODE:01 · ' + info.label),
-        h('div', { className: 'eva-boot__title' }, 'DEEPSEEK HARNESS'),
-        h('div', { className: 'eva-boot__phase' }, phase.en),
-        h('div', { className: 'eva-boot__sub' }, phase.zh),
+      /* Bottom Launch Progress & Enter Button */
+      h('footer', { className: 'eva-launch__footer' },
+        h('div', { className: 'eva-launch__pwrap' },
+          h('div', { className: 'eva-launch__pmeta' },
+            h('span', null, stageText),
+            h('span', null, pct + '%')),
+          h('div', { className: 'eva-launch__ptrack' },
+            h('div', { className: 'eva-launch__pfill', style: { width: pct + '%' } }))),
         h('button', {
           type: 'button',
-          className: 'eva-boot__enter',
+          className: 'eva-launch__btn',
           onClick: (e) => { e.stopPropagation(); finish() },
-        }, 'LAUNCH TERMINAL // ENTER')),
+        }, '発進 · ENTER')),
 
-      /* Bottom Boot Log & Calibrated Progress Bar */
-      h('footer', { className: 'eva-boot__bottom' },
-        h('div', { className: 'eva-boot__log' },
-          h('div', null, '> ENTRY PLUG ', h('b', null, 'LOCKED')),
-          h('div', null, '> MAGI-01/02/03 ', h('b', null, pct >= 30 ? 'ACCEPTED' : 'CHECKING')),
-          h('div', null, '> A.T. FIELD ', h('b', null, pct >= 60 ? 'CALIBRATED' : 'LOCKING'))),
-        h('div', null,
-          h('div', { className: 'eva-boot__pmeta' },
-            h('span', null, phase.label),
-            h('span', null, pct + '%')),
-          h('div', { className: 'eva-boot__ptrack' },
-            h('div', { className: 'eva-boot__pfill', style: { width: pct + '%' } }))),
-        h('div', { className: 'eva-boot__foot' },
-          h('div', null, 'PILOT ID : ', h('b', null, 'UNIT-01')),
-          h('div', null, 'NERV HQ · DEEPSEEK HARNESS'))))
+      h('div', { className: 'eva-launch__tape eva-launch__tape--bot', 'aria-hidden': true }))
     }
 
     /* ------------------------------------------------------------------ *
-     * Artwork: EVA-01 Horned Mecha Crest (Sidebar + 96px Hero Centerpiece).
-     * ------------------------------------------------------------------ */
-    function Unit01Crest(props) {
-      const size = props.size || 24
-      return h('svg', {
-        className: props.className ? 'eva-mark ' + props.className : 'eva-mark',
-        width: size,
-        height: size,
-        style: { width: size + 'px', height: size + 'px' },
-        viewBox: '0 0 32 32',
-        fill: 'none',
-        'aria-hidden': true,
-        focusable: false,
-      },
-      h('polygon', { className: 'eva-mark__horn', points: '16,1.2 18.2,11 16,13 13.8,11' }),
-      h('path', { className: 'eva-mark__armor', d: 'M16 7.5 26 12.2 24.4 22.8 16 29.5 7.6 22.8 6 12.2Z' }),
-      h('polygon', { className: 'eva-mark__pylon', points: '16,12.8 18,14.8 16,16.5 14,14.8' }),
-      h('polygon', { className: 'eva-mark__eye', points: '8.6,15.8 14.8,17.8 9.8,19.4' }),
-      h('polygon', { className: 'eva-mark__eye', points: '23.4,15.8 17.2,17.8 22.2,19.4' }),
-      h('polygon', { className: 'eva-mark__core', points: '16,22.4 18.6,25 16,27.2 13.4,25' }))
-    }
-
-    function HeroUnit01(props) {
-      const size = props.size ? Math.max(props.size, 84) : 92
-      return h('span', { className: 'eva-hero-wrap' },
-        h('svg', {
-          className: props.className ? 'eva-hero-crest ' + props.className : 'eva-hero-crest',
-          width: size,
-          height: size,
-          style: { width: size + 'px', height: size + 'px' },
-          viewBox: '0 0 96 96',
-          fill: 'none',
-          'aria-hidden': true,
-          focusable: false,
-        },
-        h('polygon', {
-          className: 'eva-hero-crest__ring-outer',
-          points: '48,3 79.8,16.2 93,48 79.8,79.8 48,93 16.2,79.8 3,48 16.2,16.2',
-        }),
-        h('polygon', {
-          className: 'eva-hero-crest__ring-mid',
-          points: '48,12 73.5,22.5 84,48 73.5,73.5 48,84 22.5,73.5 12,48 22.5,22.5',
-        }),
-        h('polygon', { className: 'eva-mark__pylon', points: '15,30 23,22 27,50 18,53', opacity: '0.84' }),
-        h('polygon', { className: 'eva-mark__pylon', points: '81,30 73,22 69,50 78,53', opacity: '0.84' }),
-        h('polygon', { className: 'eva-mark__horn', points: '48,7 53.5,32 48,37 42.5,32' }),
-        h('path', { className: 'eva-mark__armor', d: 'M48 24 72 36 68 65 48 82 28 65 24 36Z' }),
-        h('polygon', { className: 'eva-mark__pylon', points: '48,37 53,42 48,46.5 43,42' }),
-        h('polygon', { className: 'eva-mark__eye', points: '29,46 45,51 32,55.5' }),
-        h('polygon', { className: 'eva-mark__eye', points: '67,46 51,51 64,55.5' }),
-        h('path', { d: 'M34 64L48 74L62 64', stroke: 'var(--eva-accent)', 'stroke-width': '1.4', opacity: '0.88' }),
-        h('polygon', { className: 'eva-mark__core', points: '48,62 53.5,68 48,73 42.5,68' })),
-        h('span', { className: 'eva-hero-tag', 'aria-hidden': true }, 'EVANGELION UNIT-01 // TEST TYPE · MAGI ONLINE'))
-    }
-
-    /* ------------------------------------------------------------------ *
-     * Shell overlay: live ambient 60fps Canvas (perimeter LCL particles +
-     * corner A.T. Field reticle), EVA-01 pylons, honeycomb & Boot Stage.
+     * Shell overlay: live ambient perimeter Canvas + EVA-01 Pylons + Launch.
      * ------------------------------------------------------------------ */
     function EvaHud() {
       const [variant] = useVariant()
@@ -2242,7 +1843,6 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
         return () => window.removeEventListener('keydown', onKey)
       }, [booting])
 
-      // Lightweight live ambient perimeter Canvas (runs only when not booting and FX/CRT is on)
       useEffect(() => {
         if (booting || crt === 'off' || reduced) return undefined
         const canvas = ambientRef.current
@@ -2253,17 +1853,15 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
         let raf = 0
         let w = 0
         let hh = 0
-        const start = performance.now()
 
-        // 42 perimeter LCL particles (kept strictly in outer margins so center text stays crystal clear)
         const motes = []
         for (let i = 0; i < 42; i++) {
           const leftSide = i % 2 === 0
           motes.push({
-            x: leftSide ? Math.random() * 0.16 : 0.84 + Math.random() * 0.16,
+            x: leftSide ? Math.random() * 0.14 : 0.86 + Math.random() * 0.14,
             y: Math.random(),
-            vy: 0.00025 + Math.random() * 0.00055,
-            r: 1 + Math.random() * 1.8,
+            vy: 0.00024 + Math.random() * 0.0005,
+            size: Math.random() > 0.5 ? 3 : 2,
             kind: i % 3,
           })
         }
@@ -2279,12 +1877,11 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
         resize()
         window.addEventListener('resize', resize)
 
-        function frame(now) {
+        function frame() {
           if (document.hidden) {
             raf = window.requestAnimationFrame(frame)
             return
           }
-          const t = (now - start) * 0.001
           const v = getVariantInfo(variant)
           const c1 = alert ? [255, 38, 27] : v.c1
           const c2 = alert ? [255, 106, 43] : v.c2
@@ -2292,39 +1889,14 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
 
           ctx.clearRect(0, 0, w, hh)
 
-          // Perimeter floating LCL energy motes
+          // Crisp pixel-square LCL perimeter motes
           for (let i = 0; i < motes.length; i++) {
             const m = motes[i]
             m.y -= m.vy
             if (m.y < -0.05) m.y = 1.05
             const col = m.kind === 0 ? c1 : (m.kind === 1 ? c2 : c3)
-            const px = m.x * w
-            const py = m.y * hh
-            ctx.fillStyle = rgb(col, 0.42)
-            ctx.beginPath()
-            ctx.arc(px, py, m.r, 0, Math.PI * 2)
-            ctx.fill()
-          }
-
-          // Bottom-right rotating A.T. Field holographic octagon reticle (subtle & crisp)
-          if (w > 960) {
-            const rx = w - 82
-            const ry = hh - 102
-            for (let k = 0; k < 2; k++) {
-              const rad = k === 0 ? 48 : 34
-              const rot = t * (k === 0 ? 0.35 : -0.52)
-              ctx.strokeStyle = k === 0 ? rgb(c2, 0.36) : rgb(c1, 0.34)
-              ctx.lineWidth = 1.1
-              ctx.beginPath()
-              for (let s = 0; s <= 8; s++) {
-                const a = (s / 8) * Math.PI * 2 + rot
-                const x = rx + Math.cos(a) * rad
-                const y = ry + Math.sin(a) * rad
-                if (s === 0) ctx.moveTo(x, y)
-                else ctx.lineTo(x, y)
-              }
-              ctx.stroke()
-            }
+            ctx.fillStyle = rgb(col, 0.45)
+            ctx.fillRect(Math.floor(m.x * w), Math.floor(m.y * hh), m.size, m.size)
           }
 
           raf = window.requestAnimationFrame(frame)
@@ -2363,7 +1935,7 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
           h('span', { className: 'eva-hud__telemetry-accent' },
             alert ? 'EMERGENCY // BERSERK' : variantInfo.pattern),
           h('span', null, 'NERV · TOKYO-3 // MAGI-01')),
-        booting ? h(EvaBootStage, { key: booting, variant, alert, onDone: finishBoot }) : null)
+        booting ? h(EvaLaunchStage, { key: booting, variant, alert, onDone: finishBoot }) : null)
     }
 
     /* ------------------------------------------------------------------ *
@@ -2432,8 +2004,8 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
           type: 'button',
           className: 'eva-bar__btn eva-bar__btn--card',
           onClick: triggerTitleCard,
-          title: 'Replay 3D EVA-01 Launch Sequence',
-          'aria-label': 'Replay 3D EVA-01 Launch Sequence',
+          title: 'Replay EVA-01 Central Dogma Launch Sequence',
+          'aria-label': 'Replay EVA-01 Launch Sequence',
         }, 'LAUNCH'),
         h('button', {
           type: 'button',
@@ -2457,9 +2029,11 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
     }
 
     /* ------------------------------------------------------------------ *
-     * Seats in host chrome.
+     * Seats in host chrome — unified crisp Pixel-Art EVA-01 sprites.
      * ------------------------------------------------------------------ */
-    function SidebarMark(props) { return h(Unit01Crest, { size: props.size || 24 }) }
+    function SidebarMark(props) {
+      return h(PixelEva01, { size: props.size ? Math.max(props.size, 26) : 28 })
+    }
 
     function SidebarName() {
       return h('span', { className: 'eva-wordmark' },
@@ -2468,7 +2042,10 @@ html body[data-dsh-eva] .eva-wordmark__sub::before {
     }
 
     function HeroMark(props) {
-      return h(HeroUnit01, { size: props.size ? Math.max(props.size, 84) : 92, className: props.className })
+      return h('span', { className: 'eva-hero-wrap' },
+        h('span', { className: 'eva-hero-frame' },
+          h(PixelEva01, { size: 96, className: props.className })),
+        h('span', { className: 'eva-hero-tag', 'aria-hidden': true }, 'EVANGELION UNIT-01 // TEST TYPE · MAGI ONLINE'))
     }
 
     /* ------------------------------------------------------------------ *
