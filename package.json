@@ -1,6 +1,6 @@
 {
   "name": "dsh-eva-ui",
-  "version": "1.3.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "EVA / NERV terminal skin for the DeepSeek Harness web GUI: title-card typography, MAGI status rail, armor-plate surfaces and a three-palette switch.",
